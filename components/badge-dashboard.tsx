@@ -1,0 +1,266 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import JSZip from "jszip";
+import QRCode from "qrcode";
+import { Download, Loader2, Search, Sparkles, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { BadgeAttendee, BadgeCategory } from "@/lib/badge-data";
+
+type RosterResponse = {
+  attendees: BadgeAttendee[];
+  counts: Record<BadgeCategory, number>;
+  total: number;
+};
+
+const PAGE_SIZE = 30;
+const CATEGORY_LABELS: Record<BadgeCategory, string> = {
+  trustee: "Trustee",
+  executive: "Executive committee",
+  reception: "Reception committee",
+};
+
+function safeFilename(attendee: BadgeAttendee) {
+  const name = attendee.name.normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, "");
+  return `${attendee.regNum}_${name || "attendee"}.jpg`;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Could not load badge template ${src}.`));
+    image.src = src;
+  });
+}
+
+async function makeBadge(attendee: BadgeAttendee): Promise<Blob> {
+  const [template, qrSource] = await Promise.all([
+    loadImage(attendee.template),
+    QRCode.toDataURL(attendee.regNum, {
+      errorCorrectionLevel: "Q",
+      margin: 2,
+      width: 420,
+      color: { dark: "#111111", light: "#ffffff" },
+    }),
+  ]);
+  const qr = await loadImage(qrSource);
+  const canvas = document.createElement("canvas");
+  canvas.width = template.naturalWidth;
+  canvas.height = template.naturalHeight;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Your browser could not create a badge image.");
+  context.drawImage(template, 0, 0);
+
+  const trustee = attendee.category === "trustee";
+  const qrSize = trustee ? Math.round(canvas.width * 0.225) : Math.round(canvas.width * 0.16);
+  const centerX = canvas.width / 2;
+  const qrY = trustee ? canvas.height * 0.704 : canvas.height * 0.69;
+  const nameY = trustee ? canvas.height * 0.665 : canvas.height * 0.66;
+  const textWidth = canvas.width * (trustee ? 0.51 : 0.62);
+
+  context.save();
+  context.fillStyle = "#321414";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  let fontSize = canvas.width * (trustee ? 0.036 : 0.031);
+  do {
+    context.font = `700 ${Math.round(fontSize)}px Arial, sans-serif`;
+    if (context.measureText(attendee.name).width <= textWidth || fontSize <= 16) break;
+    fontSize -= 1;
+  } while (fontSize > 16);
+  context.fillText(attendee.name, centerX, nameY, textWidth);
+  context.imageSmoothingEnabled = false;
+  context.fillStyle = "#ffffff";
+  context.fillRect(centerX - qrSize / 2 - 5, qrY - 5, qrSize + 10, qrSize + 10);
+  context.drawImage(qr, centerX - qrSize / 2, qrY, qrSize, qrSize);
+  context.restore();
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Badge image export failed.")), "image/jpeg", 0.98);
+  });
+}
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export default function BadgeDashboard() {
+  const [roster, setRoster] = useState<RosterResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [category, setCategory] = useState<"all" | BadgeCategory>("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [packaging, setPackaging] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [generation, setGeneration] = useState({ total: 0, successful: 0, failed: 0 });
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/badges", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load the badge roster.");
+        if (active) setRoster(data);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : "Could not load the badge roster.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return (roster?.attendees ?? []).filter((attendee) =>
+      (category === "all" || attendee.category === category) &&
+      (!query || attendee.name.toLowerCase().includes(query) || attendee.regNum.toLowerCase().includes(query)),
+    );
+  }, [roster, category, search]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageItems = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+  function selectCategory(value: "all" | BadgeCategory) {
+    setCategory(value);
+    setPage(0);
+  }
+
+  async function downloadOne(attendee: BadgeAttendee) {
+    setBusy(true);
+    setError("");
+    try {
+      const blob = await makeBadge(attendee);
+      downloadBlob(blob, safeFilename(attendee));
+      setGeneration((current) => ({ total: current.total + 1, successful: current.successful + 1, failed: current.failed }));
+    } catch (cause) {
+      setGeneration((current) => ({ total: current.total + 1, successful: current.successful, failed: current.failed + 1 }));
+      setError(cause instanceof Error ? cause.message : `Could not generate ${attendee.regNum}.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function generateAll() {
+    if (!roster || busy) return;
+    setBusy(true);
+    setError("");
+    setProgress(0);
+    setPackaging(false);
+    const zip = new JSZip();
+    const failedRows: Array<{ attendee: BadgeAttendee; reason: string }> = [];
+    let successful = 0;
+    for (let index = 0; index < roster.attendees.length; index += 1) {
+      const attendee = roster.attendees[index];
+      try {
+        zip.file(safeFilename(attendee), await makeBadge(attendee), { compression: "STORE" });
+        successful += 1;
+      } catch (cause) {
+        const reason = cause instanceof Error ? cause.message : "Image generation failed";
+        failedRows.push({ attendee, reason });
+      }
+      setProgress(index + 1);
+      setGeneration({ total: index + 1, successful, failed: failedRows.length });
+      if (index % 4 === 3) await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    if (failedRows.length) {
+      const csv = ["registration_id,name,error", ...failedRows.map(({ attendee, reason }) =>
+        [attendee.regNum, attendee.name, reason].map((field) => `"${field.replace(/"/g, '""')}"`).join(","),
+      )].join("\r\n");
+      zip.file("generation-errors.csv", csv);
+      setError(`${failedRows.length} badge${failedRows.length === 1 ? "" : "s"} failed. Successful files and an error report are included in the ZIP.`);
+    }
+    try {
+      setPackaging(true);
+      const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (metadata) => {
+        setProgress(roster.attendees.length + Math.round(metadata.percent / 100));
+      });
+      downloadBlob(blob, "mefil-e-yash-badges.zip");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not prepare the badge ZIP file.");
+    } finally {
+      setPackaging(false);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="space-y-6" aria-labelledby="badge-dashboard-title">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="badge-dashboard-title" className="text-xl font-bold">Badge generation</h2>
+          <p className="text-sm text-muted-foreground">Personalized from the reconciled Excel roster and original badge artwork.</p>
+        </div>
+        <Button onClick={generateAll} disabled={!roster || busy} size="lg" className="gap-2">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          {packaging ? "Packaging ZIP…" : busy ? `Generating ${Math.min(progress, roster?.total ?? 0)} / ${roster?.total ?? 0}` : "Generate all & download ZIP"}
+        </Button>
+      </div>
+
+      {loading && <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Reading and cross-checking both Excel workbooks…</p>}
+      {error && <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">{error}</p>}
+
+      {roster && <>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border bg-card p-4">
+            <p className="text-xs text-muted-foreground">Total badges</p>
+            <p className="mt-1 flex items-center gap-2 text-2xl font-bold"><Users className="h-5 w-5 text-primary" />{roster.total}</p>
+          </div>
+          {(Object.keys(CATEGORY_LABELS) as BadgeCategory[]).map((key) => (
+            <button key={key} onClick={() => selectCategory(key)} className={`rounded-2xl border bg-card p-4 text-left transition hover:border-primary/60 ${category === key ? "border-primary ring-1 ring-primary/30" : ""}`}>
+              <p className="text-xs text-muted-foreground">{CATEGORY_LABELS[key]}</p>
+              <p className="mt-1 text-2xl font-bold">{roster.counts[key]}</p>
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {Object.entries(CATEGORY_LABELS).map(([key, label]) => {
+            const example = roster.attendees.find((attendee) => attendee.category === key);
+            return example ? <button key={key} onClick={() => selectCategory(key as BadgeCategory)} className="overflow-hidden rounded-2xl border bg-card text-left">
+              <div className="aspect-[3/2] overflow-hidden bg-muted"><img src={example.template} alt={`${label} original badge template`} className="h-full w-full object-contain" /></div>
+              <div className="flex items-center justify-between p-3 text-sm"><span className="font-semibold">{label}</span><span className="text-muted-foreground">{roster.counts[key as BadgeCategory]} badges</span></div>
+            </button> : null;
+          })}
+        </div>
+
+        {generation.total > 0 && <div className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-3 text-sm">
+          <span>Generated: <strong>{generation.total}</strong></span>
+          <span className="text-emerald-700">Successful: <strong>{generation.successful}</strong></span>
+          <span className={generation.failed ? "text-destructive" : "text-muted-foreground"}>Failed: <strong>{generation.failed}</strong></span>
+        </div>}
+
+        <div className="space-y-3 rounded-2xl border bg-card p-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Find by attendee or registration ID" className="pl-9" />
+            </div>
+            <select aria-label="Filter badges by category" value={category} onChange={(event) => selectCategory(event.target.value as "all" | BadgeCategory)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+              <option value="all">All categories</option>
+              {(Object.keys(CATEGORY_LABELS) as BadgeCategory[]).map((key) => <option key={key} value={key}>{CATEGORY_LABELS[key]}</option>)}
+            </select>
+          </div>
+          <div className="divide-y">
+            {pageItems.map((attendee) => <div key={attendee.regNum} className="flex items-center justify-between gap-3 py-3">
+              <div className="min-w-0"><p className="truncate font-medium">{attendee.name}</p><p className="text-xs text-muted-foreground">{attendee.regNum} · {CATEGORY_LABELS[attendee.category]}</p></div>
+              <Button variant="outline" size="sm" className="shrink-0 gap-2" disabled={busy} onClick={() => downloadOne(attendee)}><Download className="h-4 w-4" /><span className="hidden sm:inline">Download</span></Button>
+            </div>)}
+            {pageItems.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No attendees match this search.</p>}
+          </div>
+          <div className="flex items-center justify-between border-t pt-3 text-sm">
+            <span className="text-muted-foreground">{filtered.length} badges</span>
+            <div className="flex items-center gap-2"><Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((value) => value - 1)}>Previous</Button><span>{page + 1} / {pageCount}</span><Button variant="outline" size="sm" disabled={page + 1 >= pageCount} onClick={() => setPage((value) => value + 1)}>Next</Button></div>
+          </div>
+        </div>
+      </>}
+    </section>
+  );
+}

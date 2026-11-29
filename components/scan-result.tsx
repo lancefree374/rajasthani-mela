@@ -99,7 +99,7 @@ export default function ScanResult({
       bg: "bg-red-50 dark:bg-red-950/40",
       border: "border-red-500",
       icon: <XCircle className="h-7 w-7 text-red-600" />,
-      title: "Not Found",
+      title: "Invalid QR Code",
     },
     error: {
       bg: "bg-red-50 dark:bg-red-950/40",
@@ -139,7 +139,7 @@ export default function ScanResult({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          {result.guest.mobile_number && <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
               <Phone className="h-5 w-5 text-primary" />
             </div>
@@ -147,7 +147,7 @@ export default function ScanResult({
               <p className="text-sm text-muted-foreground">Mobile</p>
               <p className="font-semibold">{result.guest.mobile_number}</p>
             </div>
-          </div>
+          </div>}
 
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">

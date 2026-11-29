@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { QrCode, Search, BarChart3, ScanLine, Keyboard } from "lucide-react";
+import { QrCode, Search, BarChart3, ScanLine, Keyboard, IdCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,6 +12,7 @@ import ScanResult, {
   type ScanStatus,
 } from "@/components/scan-result";
 import StatsPanel from "@/components/stats-panel";
+import BadgeDashboard from "@/components/badge-dashboard";
 
 interface StatsData {
   totalGuests: number;
@@ -26,7 +27,7 @@ interface StatsData {
   }[];
 }
 
-const DAYS = [1, 2, 3];
+const DAYS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 export default function Home() {
   const [selectedDay, setSelectedDay] = useState(1);
@@ -66,6 +67,21 @@ export default function Home() {
     fetchStats();
   }, [fetchStats]);
 
+  const recordSuccessfulCheckIn = useCallback((result: ScanResultData) => {
+    if (result.status !== "checked_in") return;
+    setStats((current) => current ? {
+      ...current,
+      checkedInCount: current.checkedInCount + 1,
+      perDay: current.perDay.some((item) => item.day === selectedDay)
+        ? current.perDay.map((item) => item.day === selectedDay ? { ...item, count: item.count + 1 } : item)
+        : [...current.perDay, { day: selectedDay, count: 1 }].sort((a, b) => a.day - b.day),
+      recentCheckins: result.guest
+        ? [{ ...result.guest, day: selectedDay, checkin_time: result.checkin?.time ?? new Date().toISOString() }, ...current.recentCheckins].slice(0, 50)
+        : current.recentCheckins,
+    } : current);
+    setDayCounts((current) => ({ ...current, [selectedDay]: (current[selectedDay] ?? 0) + 1 }));
+  }, [selectedDay]);
+
   const processCheckIn = useCallback(
     async (regNum: string): Promise<ScanResultData> => {
       try {
@@ -76,16 +92,16 @@ export default function Home() {
         });
         const data = await res.json();
 
-        if (data.error) {
+        if (data.error || !res.ok) {
           return {
-            status: "error" as ScanStatus,
-            message: data.error,
+            status: (data.status === "invalid" ? "not_found" : "error") as ScanStatus,
+            message: data.message || data.error || "The scan could not be processed.",
           };
         }
 
         return {
-          status: data.status as ScanStatus,
-          message: data.message,
+          status: (data.status === "invalid" ? "not_found" : data.status) as ScanStatus,
+          message: data.message || data.error,
           guest: data.guest,
           checkin: data.checkin,
         };
@@ -106,7 +122,7 @@ export default function Home() {
       if (regNum.includes("?")) {
         try {
           const url = new URL(regNum);
-          const param = url.searchParams.get("regNum") || url.searchParams.get("reg");
+          const param = url.searchParams.get("regNum") || url.searchParams.get("reg") || url.searchParams.get("id");
           if (param) regNum = param;
         } catch {
           // not a URL, use as-is
@@ -121,12 +137,9 @@ export default function Home() {
       setScanResult(result);
       setIsCheckingIn(false);
 
-      // Refresh stats after a successful check-in
-      if (result.status === "checked_in") {
-        setTimeout(() => fetchStats(), 500);
-      }
+      recordSuccessfulCheckIn(result);
     },
-    [processCheckIn, fetchStats],
+    [processCheckIn, recordSuccessfulCheckIn],
   );
 
   const handleManualSubmit = useCallback(
@@ -142,11 +155,11 @@ export default function Home() {
       setManualCheckingIn(false);
 
       if (result.status === "checked_in") {
-        setTimeout(() => fetchStats(), 500);
         setManualRegNum("");
+        recordSuccessfulCheckIn(result);
       }
     },
-    [manualRegNum, processCheckIn, fetchStats],
+    [manualRegNum, processCheckIn, recordSuccessfulCheckIn],
   );
 
   const dismissScanResult = () => setScanResult({ status: "idle" });
@@ -182,23 +195,21 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Day Selector */}
-      <div className="mx-auto max-w-6xl px-4 py-4">
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <p className="mb-3 text-sm font-semibold text-muted-foreground">
-            Select Entry Day
-          </p>
-          <DaySelector
-            days={DAYS}
-            selectedDay={selectedDay}
-            onSelect={setSelectedDay}
-            dayCounts={dayCounts}
-          />
+      <Tabs defaultValue="scanner" className="mx-auto max-w-6xl px-4 pb-12">
+        <TabsList className="mt-4 grid w-full grid-cols-2">
+          <TabsTrigger value="scanner" className="gap-2"><ScanLine className="h-4 w-4" />Entry scanner</TabsTrigger>
+          <TabsTrigger value="badges" className="gap-2"><IdCard className="h-4 w-4" />Badge generation</TabsTrigger>
+        </TabsList>
+        <TabsContent value="scanner">
+        {/* Day Selector */}
+        <div className="py-4">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <p className="mb-3 text-sm font-semibold text-muted-foreground">Select Entry Day</p>
+            <DaySelector days={DAYS} selectedDay={selectedDay} onSelect={setSelectedDay} dayCounts={dayCounts} />
+          </div>
         </div>
-      </div>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 pb-12">
+        {/* Main Content */}
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Left: Scanner / Manual Entry */}
           <div className="space-y-4">
@@ -225,7 +236,7 @@ export default function Home() {
                       Point the camera at the flyer QR code to check in a guest
                     </p>
                   </div>
-                  <QrScanner onScan={handleScan} disabled={isCheckingIn} />
+                  <QrScanner onScan={handleScan} disabled={isCheckingIn || scanResult.status !== "idle"} />
                 </div>
 
                 {scanResult.status !== "idle" && (
@@ -300,7 +311,9 @@ export default function Home() {
             />
           </div>
         </div>
-      </main>
+        </TabsContent>
+        <TabsContent value="badges" className="pt-5"><BadgeDashboard /></TabsContent>
+      </Tabs>
     </div>
   );
 }

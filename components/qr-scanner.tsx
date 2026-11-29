@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { Camera, CameraOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface QrScannerProps {
-  onScan: (decodedText: string) => void;
+  onScan: (decodedText: string) => void | Promise<void>;
   disabled?: boolean;
 }
 
@@ -20,6 +20,11 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
     text: "",
     time: 0,
   });
+  const onScanRef = useRef(onScan);
+  const disabledRef = useRef(disabled);
+  const handlingRef = useRef(false);
+  onScanRef.current = onScan;
+  disabledRef.current = disabled;
 
   const stopScanner = useCallback(async () => {
     if (scannerRef.current) {
@@ -40,26 +45,35 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
     try {
       const html5Qrcode = new Html5Qrcode(containerId, {
         verbose: false,
+        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
       });
       scannerRef.current = html5Qrcode;
 
       await html5Qrcode.start(
         { facingMode: "environment" },
         {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
+          fps: 15,
+          qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
+            const size = Math.min(320, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.78));
+            return { width: size, height: size };
+          },
           aspectRatio: 1.0,
         },
         (decodedText: string) => {
           const now = Date.now();
           if (
+            disabledRef.current ||
+            handlingRef.current ||
             decodedText === lastScanRef.current.text &&
-            now - lastScanRef.current.time < 3000
+            now - lastScanRef.current.time < 1800
           ) {
             return;
           }
           lastScanRef.current = { text: decodedText, time: now };
-          onScan(decodedText);
+          handlingRef.current = true;
+          Promise.resolve(onScanRef.current(decodedText)).finally(() => {
+            window.setTimeout(() => { handlingRef.current = false; }, 200);
+          });
         },
         () => {
           // ignore per-frame errors
@@ -75,6 +89,17 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
       setStarting(false);
     }
   }, [onScan]);
+
+  useEffect(() => {
+    const scanner = scannerRef.current;
+    if (!scanner || !isScanning) return;
+    try {
+      if (disabled) scanner.pause(true);
+      else scanner.resume();
+    } catch {
+      // The decoder can already be in the requested state during a fast scan.
+    }
+  }, [disabled, isScanning]);
 
   useEffect(() => {
     return () => {
@@ -124,7 +149,6 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
         ) : (
           <Button
             onClick={stopScanner}
-            disabled={disabled}
             size="lg"
             variant="destructive"
             className="gap-2"

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDatabase } from "@/lib/mongodb";
+import { ensureScannerIndexes, getDatabase } from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
@@ -7,14 +9,19 @@ export async function GET(req: NextRequest) {
     const day = searchParams.get("day");
 
     const db = await getDatabase();
+    await ensureScannerIndexes(db);
     const invitations = db.collection("meḥfil-e-yash-invitations");
     const checkins = db.collection("meḥfil-e-yash-checkins");
 
-    const totalGuests = await invitations.countDocuments();
+    const totalGuests = await invitations.estimatedDocumentCount();
 
     const matchStage: any = {};
     if (day) {
-      matchStage.day = parseInt(day, 10);
+      const parsedDay = Number(day);
+      if (!Number.isInteger(parsedDay) || parsedDay < 1 || parsedDay > 8) {
+        return NextResponse.json({ error: "Day must be between 1 and 8." }, { status: 400 });
+      }
+      matchStage.day = parsedDay;
     }
 
     const checkedInCount = await checkins.countDocuments(matchStage);
@@ -39,7 +46,7 @@ export async function GET(req: NextRequest) {
     let recentCheckins: any[] = [];
     if (day) {
       recentCheckins = await checkins
-        .find({ day: parseInt(day, 10) })
+        .find({ day: Number(day) })
         .sort({ checkin_time: -1 })
         .limit(50)
         .toArray();
