@@ -246,7 +246,7 @@ export default function Home() {
                       Point the camera at an event QR code. Duplicate scans are blocked atomically.
                     </p>
                   </div>
-                  <QrScanner onScan={handleScan} disabled={isCheckingIn || scanResult.status !== "idle"} />
+                  <QrScanner onScan={handleScan} />
                 </div>
 
                 {scanResult.status !== "idle" && (

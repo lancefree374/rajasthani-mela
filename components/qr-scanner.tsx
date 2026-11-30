@@ -7,10 +7,9 @@ import { Button } from "@/components/ui/button";
 
 interface QrScannerProps {
   onScan: (decodedText: string) => void | Promise<void>;
-  disabled?: boolean;
 }
 
-export default function QrScanner({ onScan, disabled }: QrScannerProps) {
+export default function QrScanner({ onScan }: QrScannerProps) {
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const containerId = "qr-reader-container";
   const [isScanning, setIsScanning] = useState(false);
@@ -21,10 +20,8 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
     time: 0,
   });
   const onScanRef = useRef(onScan);
-  const disabledRef = useRef(disabled);
   const handlingRef = useRef(false);
   onScanRef.current = onScan;
-  disabledRef.current = disabled;
 
   const stopScanner = useCallback(async () => {
     if (scannerRef.current) {
@@ -62,7 +59,6 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
         (decodedText: string) => {
           const now = Date.now();
           if (
-            disabledRef.current ||
             handlingRef.current ||
             decodedText === lastScanRef.current.text &&
             now - lastScanRef.current.time < 1800
@@ -88,18 +84,7 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
     } finally {
       setStarting(false);
     }
-  }, [onScan]);
-
-  useEffect(() => {
-    const scanner = scannerRef.current;
-    if (!scanner || !isScanning) return;
-    try {
-      if (disabled) scanner.pause(true);
-      else scanner.resume();
-    } catch {
-      // The decoder can already be in the requested state during a fast scan.
-    }
-  }, [disabled, isScanning]);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -135,7 +120,7 @@ export default function QrScanner({ onScan, disabled }: QrScannerProps) {
         {!isScanning ? (
           <Button
             onClick={startScanner}
-            disabled={disabled || starting}
+            disabled={starting}
             size="lg"
             className="gap-2"
           >

@@ -63,7 +63,7 @@ export async function closeDatabase() {
 
 export async function ensureScannerIndexes(db: Db): Promise<void> {
   mongoCache.scannerIndexesPromise ??= (async () => {
-    const checkins = db.collection("meḥfil-e-yash-checkins");
+    const checkins = db.collection("rajasthani_mela_checkins");
     await Promise.all([
       db.collection("meḥfil-e-yash-invitations").createIndex({ regNum: 1 }, { name: "regNum_lookup" }),
       checkins.createIndex({ scanKey: 1 }, { name: "unique_event_scan_key", unique: true, sparse: true }),

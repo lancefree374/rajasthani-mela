@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
     const db = await getDatabase();
     await Promise.all([ensureScannerIndexes(db), ensureEventDates(db)]);
-    const checkins = db.collection("meḥfil-e-yash-checkins");
+    const checkins = db.collection("rajasthani_mela_checkins");
 
     const ticketTotals = await getTicketTotals();
     const totalGuests = Object.values(ticketTotals).reduce((sum, count) => sum + count, 0);

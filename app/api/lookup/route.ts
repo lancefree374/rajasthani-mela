@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     }
     const scanDateKey = record.dateAssignment === "event_daily" ? eventDate : "event";
     const scanKey = `${EVENT_ID}:${location}:${scanDateKey}:${regNum}`;
-    const existingCheckin = await db.collection("me\u1e25fil-e-yash-checkins").findOne(
+    const existingCheckin = await db.collection("rajasthani_mela_checkins").findOne(
       { scanKey },
       { projection: { _id: 0, checkin_time: 1 } },
     );

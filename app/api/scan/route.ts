@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     if (!configuredDates.has(eventDate)) {
       return NextResponse.json({ status: "invalid", message: "This date is not active in the configured event dates." }, { status: 400 });
     }
-    const checkins = db.collection("me\u1e25fil-e-yash-checkins");
+    const checkins = db.collection("rajasthani_mela_checkins");
     const scanDateKey = record.dateAssignment === "event_daily" ? eventDate : "event";
     const scanKey = `${EVENT_ID}:${location}:${scanDateKey}:${regNum}`;
     const checkinTime = new Date();
