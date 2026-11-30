@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:tickets": "node --env-file=.env --experimental-strip-types --loader ./scripts/ts-path-loader.mjs ./scripts/seed-tickets.ts",
+    "verify:tickets": "node --env-file=.env --experimental-strip-types --loader ./scripts/ts-path-loader.mjs ./scripts/verify-ticket-seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

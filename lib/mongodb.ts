@@ -47,6 +47,20 @@ export async function getDatabase(): Promise<Db> {
   }
 }
 
+export async function closeDatabase() {
+  const clientPromise = mongoCache.mongoClientPromise;
+  mongoCache.mongoDatabase = undefined;
+  mongoCache.mongoClientPromise = undefined;
+  if (clientPromise) {
+    try {
+      const client = await clientPromise;
+      await client.close();
+    } catch {
+      // A failed connection has no live client to close.
+    }
+  }
+}
+
 export async function ensureScannerIndexes(db: Db): Promise<void> {
   mongoCache.scannerIndexesPromise ??= (async () => {
     const checkins = db.collection("meḥfil-e-yash-checkins");

@@ -1,6 +1,7 @@
 import { getBadgeRoster, worksheetRows } from "@/lib/badge-data";
 import { EVENT_DATES } from "@/lib/event-config";
 import { getTicketTemplates } from "@/lib/ticket-templates";
+import { findTicketRecord } from "@/lib/ticket-store";
 
 export type TicketCategory =
   | "trustee"
@@ -205,7 +206,11 @@ async function getIndex() {
 }
 
 export async function getTicketRecord(regNum: string) {
-  return (await getIndex()).get(normalizedId(regNum));
+  return findTicketRecord(normalizedId(regNum));
+}
+
+export async function getTicketRecords() {
+  return Array.from((await getIndex()).values());
 }
 
 export async function getTicketTotals() {
