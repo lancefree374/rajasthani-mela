@@ -7,6 +7,7 @@ import { Download, Loader2, Search, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { BadgeAttendee, BadgeCategory } from "@/lib/badge-data";
+import type { TicketCategory } from "@/lib/ticket-data";
 
 type RosterResponse = {
   attendees: BadgeAttendee[];
@@ -14,11 +15,26 @@ type RosterResponse = {
   total: number;
 };
 
+type TicketSummary = { totals: Record<TicketCategory, number>; total: number; eventDates: string[]; datedTemplateCapacity: { guest: number; counter_sale: number; member: number } };
+type PrintableTicketCategory = "guest" | "counter_sale" | "member";
+
 const PAGE_SIZE = 30;
 const CATEGORY_LABELS: Record<BadgeCategory, string> = {
   trustee: "Trustee",
   executive: "Executive committee",
   reception: "Reception committee",
+};
+const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
+  trustee: "Trustee",
+  executive: "Executive",
+  reception: "Reception",
+  guest: "Guest Entry Tickets",
+  choki_dhani: "Choki Dhani",
+  counter_sale: "Counter Sale",
+  member_complimentary: "Member complimentary",
+  member_generic: "Generic Member",
+  parking: "Parking",
+  vendor: "Vendor",
 };
 
 function safeFilename(attendee: BadgeAttendee) {
@@ -93,15 +109,24 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export default function BadgeDashboard() {
   const [roster, setRoster] = useState<RosterResponse | null>(null);
+  const [ticketSummary, setTicketSummary] = useState<TicketSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [category, setCategory] = useState<"all" | BadgeCategory>("all");
+  const [selectedCategories, setSelectedCategories] = useState<BadgeCategory[]>(["trustee", "executive", "reception"]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
   const [packaging, setPackaging] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [runTotal, setRunTotal] = useState(0);
   const [generation, setGeneration] = useState({ total: 0, successful: 0, failed: 0 });
+  const [ticketCategory, setTicketCategory] = useState<PrintableTicketCategory>("guest");
+  const [ticketDay, setTicketDay] = useState(1);
+  const [ticketBusy, setTicketBusy] = useState(false);
+  const [ticketError, setTicketError] = useState("");
+  const [ticketResult, setTicketResult] = useState("");
+  const [ticketId, setTicketId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -116,6 +141,16 @@ export default function BadgeDashboard() {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/tickets", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not reconcile the ticket roster.");
+        setTicketSummary(data);
+      })
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not reconcile the ticket roster."));
   }, []);
 
   const filtered = useMemo(() => {
@@ -148,19 +183,20 @@ export default function BadgeDashboard() {
     }
   }
 
-  async function generateAll() {
-    if (!roster || busy) return;
+  async function generateZip(attendees: BadgeAttendee[], filename: string) {
+    if (busy || attendees.length === 0) return;
     setBusy(true);
     setError("");
     setProgress(0);
+    setRunTotal(attendees.length);
     setPackaging(false);
     const zip = new JSZip();
     const failedRows: Array<{ attendee: BadgeAttendee; reason: string }> = [];
     let successful = 0;
-    for (let index = 0; index < roster.attendees.length; index += 1) {
-      const attendee = roster.attendees[index];
+    for (let index = 0; index < attendees.length; index += 1) {
+      const attendee = attendees[index];
       try {
-        zip.file(safeFilename(attendee), await makeBadge(attendee), { compression: "STORE" });
+        zip.file(`${attendee.category}/${safeFilename(attendee)}`, await makeBadge(attendee), { compression: "STORE" });
         successful += 1;
       } catch (cause) {
         const reason = cause instanceof Error ? cause.message : "Image generation failed";
@@ -180,14 +216,77 @@ export default function BadgeDashboard() {
     try {
       setPackaging(true);
       const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (metadata) => {
-        setProgress(roster.attendees.length + Math.round(metadata.percent / 100));
+      setProgress(attendees.length + Math.round(metadata.percent / 100));
       });
-      downloadBlob(blob, "mefil-e-yash-badges.zip");
+      downloadBlob(blob, filename);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not prepare the badge ZIP file.");
     } finally {
       setPackaging(false);
       setBusy(false);
+    }
+  }
+
+  function generateAll() {
+    if (roster) void generateZip(roster.attendees, "rajasthani-mela-badges.zip");
+  }
+
+  function toggleSelectedCategory(value: BadgeCategory) {
+    setSelectedCategories((current) => current.includes(value)
+      ? current.filter((item) => item !== value)
+      : [...current, value]);
+  }
+
+  function generateSelectedCategories() {
+    if (!roster) return;
+    const selected = roster.attendees.filter((attendee) => selectedCategories.includes(attendee.category));
+    void generateZip(selected, "rajasthani-mela-selected-badges.zip");
+  }
+
+  async function downloadTicketZip() {
+    setTicketBusy(true);
+    setTicketError("");
+    setTicketResult("");
+    try {
+      const response = await fetch("/api/tickets/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: ticketCategory, day: ticketDay }),
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Ticket PDF generation failed.");
+      }
+      const blob = await response.blob();
+      downloadBlob(blob, `rajasthani-mela-${ticketCategory}-${ticketSummary?.eventDates[ticketDay - 1] ?? ticketDay}.zip`);
+      const count = response.headers.get("X-Generated-Tickets") ?? "0";
+      const unassigned = response.headers.get("X-Unassigned-Tickets") ?? "0";
+      setTicketResult(`${Number(count).toLocaleString()} tickets generated${Number(unassigned) ? ` · ${Number(unassigned).toLocaleString()} source IDs remain without a dated template slot` : ""}.`);
+    } catch (cause) {
+      setTicketError(cause instanceof Error ? cause.message : "Ticket PDF generation failed.");
+    } finally {
+      setTicketBusy(false);
+    }
+  }
+
+  async function downloadIndividualTicket() {
+    const id = ticketId.trim();
+    if (!id) return;
+    setTicketBusy(true);
+    setTicketError("");
+    setTicketResult("");
+    try {
+      const response = await fetch(`/api/tickets/generate?regNum=${encodeURIComponent(id)}`);
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Could not generate this ticket PDF.");
+      }
+      downloadBlob(await response.blob(), `${id.replace(/[^\p{L}\p{N}_-]/gu, "_")}.pdf`);
+      setTicketResult(`PDF generated for ${id}.`);
+    } catch (cause) {
+      setTicketError(cause instanceof Error ? cause.message : "Could not generate this ticket PDF.");
+    } finally {
+      setTicketBusy(false);
     }
   }
 
@@ -198,10 +297,13 @@ export default function BadgeDashboard() {
           <h2 id="badge-dashboard-title" className="text-xl font-bold">Badge generation</h2>
           <p className="text-sm text-muted-foreground">Personalized from the reconciled Excel roster and original badge artwork.</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <Button onClick={generateSelectedCategories} disabled={!roster || busy || selectedCategories.length === 0} variant="outline" size="lg" className="gap-2"><Download className="h-4 w-4" />Download selected categories ZIP</Button>
         <Button onClick={generateAll} disabled={!roster || busy} size="lg" className="gap-2">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {packaging ? "Packaging ZIP…" : busy ? `Generating ${Math.min(progress, roster?.total ?? 0)} / ${roster?.total ?? 0}` : "Generate all & download ZIP"}
+          {packaging ? "Packaging ZIP…" : busy ? `Generating ${Math.min(progress, runTotal)} / ${runTotal}` : "Generate all & download ZIP"}
         </Button>
+        </div>
       </div>
 
       {loading && <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Reading and cross-checking both Excel workbooks…</p>}
@@ -219,6 +321,14 @@ export default function BadgeDashboard() {
               <p className="mt-1 text-2xl font-bold">{roster.counts[key]}</p>
             </button>
           ))}
+        </div>
+
+        <div className="flex flex-wrap gap-x-5 gap-y-2 rounded-xl border bg-card px-4 py-3">
+          <span className="w-full text-sm font-semibold">Include categories in the selected ZIP</span>
+          {(Object.keys(CATEGORY_LABELS) as BadgeCategory[]).map((key) => <label key={key} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={selectedCategories.includes(key)} onChange={() => toggleSelectedCategory(key)} disabled={busy} />
+            {CATEGORY_LABELS[key]} ({roster.counts[key]})
+          </label>)}
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
@@ -261,6 +371,56 @@ export default function BadgeDashboard() {
           </div>
         </div>
       </>}
+
+      {ticketSummary && <div className="space-y-3 rounded-2xl border bg-card p-4">
+        <div>
+          <h3 className="font-semibold">Event ticket source</h3>
+          <p className="text-sm text-muted-foreground">{ticketSummary.total.toLocaleString()} unique QR IDs reconciled from the source sheets · Event dates: {ticketSummary.eventDates.map((date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })).join(", ")}</p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {(Object.keys(TICKET_CATEGORY_LABELS) as TicketCategory[]).filter((key) => ticketSummary.totals[key] > 0).map((key) => (
+            <div key={key} className="rounded-xl border p-3">
+              <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">{TICKET_CATEGORY_LABELS[key]}</span><strong>{ticketSummary.totals[key].toLocaleString()}</strong></div>
+              <p className="mt-1 text-xs text-muted-foreground">{key === "trustee" || key === "executive" || key === "reception"
+                ? "Personalized name + QR badge"
+                : key === "guest"
+                  ? `QR-only · dated designs cover ${ticketSummary.datedTemplateCapacity.guest.toLocaleString()}, leaving 50 IDs without a dated slot`
+                  : key === "counter_sale"
+                    ? `QR-only · dated designs cover ${ticketSummary.datedTemplateCapacity.counter_sale.toLocaleString()}, leaving 100 IDs without a dated slot`
+                    : key === "member_complimentary" || key === "member_generic"
+                      ? `Named tickets print name + QR; generic tickets print QR only. Workbook order is matched to dated template quantities; ${ticketSummary.datedTemplateCapacity.member.toLocaleString()} of 19,066 Member tickets have slots`
+                      : key === "choki_dhani"
+                        ? "QR-only · the workbook defines Gate and Dinner scans, but no matching ticket template is in public"
+                        : "QR-only · no ticket template or scan frequency/location rule is provided"}</p>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-4 border-t pt-4">
+          <div>
+            <h3 className="font-semibold">Print dated ticket PDFs</h3>
+            <p className="text-sm text-muted-foreground">Adds each unique source registration ID as a QR to its matching supplied date and ticket design. Named Member tickets also include the attendee name.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <select aria-label="Ticket category" value={ticketCategory} onChange={(event) => setTicketCategory(event.target.value as PrintableTicketCategory)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+              <option value="guest">Guest</option><option value="counter_sale">Counter Sale</option><option value="member">Member</option>
+            </select>
+            <select aria-label="Ticket event date" value={ticketDay} onChange={(event) => setTicketDay(Number(event.target.value))} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+              {ticketSummary.eventDates.map((date, index) => <option key={date} value={index + 1}>{new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</option>)}
+            </select>
+            <Button onClick={() => void downloadTicketZip()} disabled={ticketBusy} className="gap-2">
+              {ticketBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {ticketBusy ? "Generating PDF and ZIP…" : "Generate dated PDF ZIP"}
+            </Button>
+          </div>
+          {ticketError && <p role="alert" className="text-sm text-destructive">{ticketError}</p>}
+          {ticketResult && <p role="status" className="text-sm text-emerald-700">{ticketResult}</p>}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input value={ticketId} onChange={(event) => setTicketId(event.target.value)} placeholder="Download one ticket by registration ID" aria-label="Ticket registration ID" />
+            <Button variant="outline" onClick={() => void downloadIndividualTicket()} disabled={ticketBusy || !ticketId.trim()}>{ticketBusy ? "Generating…" : "Download individual PDF"}</Button>
+          </div>
+          <p className="text-xs text-muted-foreground">IDs without a corresponding date slot are listed in each ZIP generation report and are excluded from that day’s print file. Choki Dhani, Parking, and Vendor require supplied ticket artwork before PDF generation is available.</p>
+        </div>
+      </div>}
     </section>
   );
 }

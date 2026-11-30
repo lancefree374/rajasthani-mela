@@ -8,6 +8,7 @@ interface DaySelectorProps {
   selectedDay: number;
   onSelect: (day: number) => void;
   dayCounts: Record<number, number>;
+  dateLabels?: string[];
 }
 
 export default function DaySelector({
@@ -15,6 +16,7 @@ export default function DaySelector({
   selectedDay,
   onSelect,
   dayCounts,
+  dateLabels = [],
 }: DaySelectorProps) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -32,7 +34,7 @@ export default function DaySelector({
             )}
           >
             <CalendarDays className="h-4 w-4" />
-            Day {day}
+            <span>Day {day}{dateLabels[day - 1] ? <span className="ml-1 opacity-80">· {dateLabels[day - 1]}</span> : null}</span>
             {dayCounts[day] !== undefined && (
               <span
                 className={cn(

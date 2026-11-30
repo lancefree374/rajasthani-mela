@@ -28,9 +28,11 @@ interface StatsData {
 }
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7, 8];
+const EVENT_DATES = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"];
 
 export default function Home() {
   const [selectedDay, setSelectedDay] = useState(1);
+  const [scanLocation, setScanLocation] = useState<"gate" | "dinner">("gate");
   const [scanResult, setScanResult] = useState<ScanResultData>({
     status: "idle",
   });
@@ -88,7 +90,7 @@ export default function Home() {
         const res = await fetch("/api/scan", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ regNum, day: selectedDay }),
+          body: JSON.stringify({ regNum, day: selectedDay, eventDate: EVENT_DATES[selectedDay - 1], location: scanLocation }),
         });
         const data = await res.json();
 
@@ -112,7 +114,7 @@ export default function Home() {
         };
       }
     },
-    [selectedDay],
+    [scanLocation, selectedDay],
   );
 
   const handleScan = useCallback(
@@ -176,10 +178,10 @@ export default function Home() {
             </div>
             <div>
               <h1 className="text-lg font-bold leading-tight">
-                Meḥfil-e-Yash Entry Scanner
+                Rajasthani Mela
               </h1>
               <p className="text-xs text-muted-foreground">
-                Day-wise QR code check-in system
+                Entry scanning & badge management
               </p>
             </div>
           </div>
@@ -197,15 +199,23 @@ export default function Home() {
 
       <Tabs defaultValue="scanner" className="mx-auto max-w-6xl px-4 pb-12">
         <TabsList className="mt-4 grid w-full grid-cols-2">
-          <TabsTrigger value="scanner" className="gap-2"><ScanLine className="h-4 w-4" />Entry scanner</TabsTrigger>
-          <TabsTrigger value="badges" className="gap-2"><IdCard className="h-4 w-4" />Badge generation</TabsTrigger>
+          <TabsTrigger value="scanner" className="gap-2"><ScanLine className="h-4 w-4" />Mela entry</TabsTrigger>
+          <TabsTrigger value="badges" className="gap-2"><IdCard className="h-4 w-4" />Rajasthani Mela badges</TabsTrigger>
         </TabsList>
         <TabsContent value="scanner">
         {/* Day Selector */}
         <div className="py-4">
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-            <p className="mb-3 text-sm font-semibold text-muted-foreground">Select Entry Day</p>
-            <DaySelector days={DAYS} selectedDay={selectedDay} onSelect={setSelectedDay} dayCounts={dayCounts} />
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-muted-foreground">Select Event Date</p>
+              <label className="flex items-center gap-2 text-sm font-medium">Scan location
+                <select value={scanLocation} onChange={(event) => setScanLocation(event.target.value as "gate" | "dinner")} className="h-10 rounded-md border border-input bg-background px-3">
+                  <option value="gate">Gate</option>
+                  <option value="dinner">Dinner Area (Choki Dhani)</option>
+                </select>
+              </label>
+            </div>
+            <DaySelector days={DAYS} selectedDay={selectedDay} onSelect={setSelectedDay} dayCounts={dayCounts} dateLabels={EVENT_DATES.map((date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" }))} />
           </div>
         </div>
 
@@ -230,10 +240,10 @@ export default function Home() {
                 <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
                   <div className="mb-4 text-center">
                     <h2 className="text-base font-semibold">
-                      Scan QR Code for Day {selectedDay}
+                      Scan QR Code · {EVENT_DATES[selectedDay - 1]} · {scanLocation === "gate" ? "Gate" : "Dinner Area"}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                      Point the camera at the flyer QR code to check in a guest
+                      Point the camera at an event QR code. Duplicate scans are blocked atomically.
                     </p>
                   </div>
                   <QrScanner onScan={handleScan} disabled={isCheckingIn || scanResult.status !== "idle"} />
@@ -254,7 +264,7 @@ export default function Home() {
                 <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
                   <div className="mb-4 text-center">
                     <h2 className="text-base font-semibold">
-                      Manual Check-in for Day {selectedDay}
+                      Manual Check-in · {EVENT_DATES[selectedDay - 1]} · {scanLocation === "gate" ? "Gate" : "Dinner Area"}
                     </h2>
                     <p className="text-sm text-muted-foreground">
                       Enter the registration number printed on the flyer

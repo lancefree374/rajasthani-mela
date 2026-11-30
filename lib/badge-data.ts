@@ -27,6 +27,7 @@ const CATEGORY_PREFIXES: Array<[RegExp, BadgeCategory]> = [
 ];
 
 let cachedRoster: Promise<BadgeAttendee[]> | undefined;
+const workbookZipCache = new Map<string, Promise<JSZip>>();
 
 function decodeXml(value: string): string {
   return value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, entity: string) => {
@@ -52,9 +53,20 @@ function textNodes(xml: string, tagName: string): string[] {
     .map((match) => decodeXml(match[1]));
 }
 
-async function worksheetRows(filename: string, sheetName: string): Promise<Map<string, string>[]> {
-  const filePath = path.join(process.cwd(), "public", filename);
-  const zip = await JSZip.loadAsync(await fs.readFile(filePath));
+export async function worksheetRows(filename: string, sheetName: string): Promise<Map<string, string>[]> {
+  let zipPromise = workbookZipCache.get(filename);
+  if (!zipPromise) {
+    const filePath = path.join(process.cwd(), "public", filename);
+    zipPromise = fs.readFile(filePath).then((contents) => JSZip.loadAsync(contents));
+    workbookZipCache.set(filename, zipPromise);
+  }
+  let zip: JSZip;
+  try {
+    zip = await zipPromise;
+  } catch (error) {
+    workbookZipCache.delete(filename);
+    throw error;
+  }
   const workbookXml = await zip.file("xl/workbook.xml")?.async("string");
   const relationsXml = await zip.file("xl/_rels/workbook.xml.rels")?.async("string");
   if (!workbookXml || !relationsXml) throw new Error(`Could not read workbook structure: ${filename}`);

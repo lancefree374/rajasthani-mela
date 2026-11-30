@@ -2,8 +2,8 @@ import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Meḥfil-e-Yash Entry Scanner',
-  description: 'Day-wise QR code check-in system for event entry management',
+  title: 'Rajasthani Mela | Entry & Badge Management',
+  description: 'Rajasthani Mela entry scanning and print-ready badge management',
 };
 
 export default function RootLayout({

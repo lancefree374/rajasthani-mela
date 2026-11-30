@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-export type ScanStatus = "idle" | "loading" | "checked_in" | "already_checked_in" | "not_found" | "error";
+export type ScanStatus = "idle" | "loading" | "checked_in" | "already_checked_in" | "not_found" | "configuration_required" | "error";
 
 export interface ScanResultData {
   status: ScanStatus;
@@ -23,6 +23,8 @@ export interface ScanResultData {
     name: string;
     mobile_number: string;
     regNum: string;
+    category?: string;
+    subcategory?: string;
   };
   checkin?: {
     time: string | null;
@@ -101,6 +103,12 @@ export default function ScanResult({
       icon: <XCircle className="h-7 w-7 text-red-600" />,
       title: "Invalid QR Code",
     },
+    configuration_required: {
+      bg: "bg-amber-50 dark:bg-amber-950/40",
+      border: "border-amber-500",
+      icon: <AlertTriangle className="h-7 w-7 text-amber-600" />,
+      title: "Ticket Setup Required",
+    },
     error: {
       bg: "bg-red-50 dark:bg-red-950/40",
       border: "border-red-500",
@@ -138,6 +146,16 @@ export default function ScanResult({
               <p className="font-semibold">{result.guest.name}</p>
             </div>
           </div>
+
+          {(result.guest.subcategory || result.guest.category) && <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+              <Ticket className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Ticket category</p>
+              <p className="font-semibold">{result.guest.subcategory || result.guest.category}</p>
+            </div>
+          </div>}
 
           {result.guest.mobile_number && <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
@@ -199,7 +217,7 @@ export default function ScanResult({
         </div>
       )}
 
-      {result.status === "not_found" && (
+      {(result.status === "not_found" || result.status === "configuration_required") && (
         <div className="flex gap-3 p-4 pt-0">
           <Button
             onClick={onDismiss}

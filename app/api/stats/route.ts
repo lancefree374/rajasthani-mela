@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureScannerIndexes, getDatabase } from "@/lib/mongodb";
+import { ensureEventDates } from "@/lib/event-config";
+import { getTicketTotals } from "@/lib/ticket-data";
 
 export const dynamic = "force-dynamic";
 
@@ -9,11 +11,11 @@ export async function GET(req: NextRequest) {
     const day = searchParams.get("day");
 
     const db = await getDatabase();
-    await ensureScannerIndexes(db);
-    const invitations = db.collection("meḥfil-e-yash-invitations");
+    await Promise.all([ensureScannerIndexes(db), ensureEventDates(db)]);
     const checkins = db.collection("meḥfil-e-yash-checkins");
 
-    const totalGuests = await invitations.estimatedDocumentCount();
+    const ticketTotals = await getTicketTotals();
+    const totalGuests = Object.values(ticketTotals).reduce((sum, count) => sum + count, 0);
 
     const matchStage: any = {};
     if (day) {
