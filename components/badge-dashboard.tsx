@@ -15,8 +15,8 @@ type RosterResponse = {
   total: number;
 };
 
-type TicketSummary = { totals: Record<TicketCategory, number>; total: number; eventDates: string[]; datedTemplateCapacity: { guest: number; counter_sale: number; member: number } };
-type PrintableTicketCategory = "guest" | "counter_sale" | "member" | "member_complimentary" | "member_generic";
+type TicketSummary = { totals: Record<TicketCategory, number>; total: number; eventDates: string[]; chokiPrintFormatTotals: { qr_only: number; name_qr: number }; chokiPrintingReady: boolean; datedTemplateCapacity: { guest: number; counter_sale: number; member: number; member_named: number; member_generic: number } };
+type PrintableTicketCategory = "guest" | "counter_sale" | "member" | "member_complimentary" | "member_generic" | "parking" | "choki_dhani" | "vendor";
 
 const PAGE_SIZE = 30;
 const CATEGORY_LABELS: Record<BadgeCategory, string> = {
@@ -31,11 +31,27 @@ const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
   guest: "Guest Entry Tickets",
   choki_dhani: "Choki Dhani",
   counter_sale: "Counter Sale",
-  member_complimentary: "Member complimentary",
+  member_complimentary: "Member complimentary (named)",
   member_generic: "Generic Member",
   parking: "Parking",
   vendor: "Vendor",
 };
+
+function ticketCategoryDescription(key: TicketCategory, summary: TicketSummary) {
+    if (key === "choki_dhani") {
+    const printStatus = summary.chokiPrintingReady
+      ? "Uses the supplied universal and half-ticket PDFs with no date or meal sitting assigned."
+      : "Universal PDF export is paused because the source IDs do not match the configured print ranges.";
+    return `${summary.totals.choki_dhani.toLocaleString()} tickets: ${summary.chokiPrintFormatTotals.qr_only.toLocaleString()} QR-only and ${summary.chokiPrintFormatTotals.name_qr.toLocaleString()} name + QR. ${printStatus} Each ID allows one Gate scan and one Dinner scan during the event.`;
+  }
+  if (key === "trustee" || key === "executive" || key === "reception") return "Personalized name + QR badge.";
+  if (key === "guest") return `QR-only; dated designs cover ${summary.datedTemplateCapacity.guest.toLocaleString()}, leaving 50 IDs without a dated slot.`;
+  if (key === "counter_sale") return `QR-only; dated designs cover ${summary.datedTemplateCapacity.counter_sale.toLocaleString()}, leaving 100 IDs without a dated slot.`;
+  if (key === "member_complimentary") return "Named member tickets: 288 members × 32 IDs each (4 per member per event day), printed with name + QR. Includes VINOD KR AGARWAL (T-001-1/1 to T-001-1/32). All 9,216 named IDs have dated PDF slots.";
+  if (key === "member_generic") return `Generic member tickets are QR-only. Dated designs cover ${summary.datedTemplateCapacity.member_generic.toLocaleString()} of 9,850; 66 IDs have no dated slot and are reported in the ZIP.`;
+  if (key === "parking") return "QR-only using the supplied Parking square. A Parking scan frequency/location rule is not present in the workbook.";
+  return "QR-only; all 1,000 Vendor IDs (1–1000) use the Rajasthani Mela committee artwork style. The ZIP includes a printable badge PDF and individual PNG QR codes. Vendor scan rules remain unconfigured.";
+}
 
 function safeFilename(attendee: BadgeAttendee) {
   const name = attendee.name.normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, "");
@@ -107,8 +123,10 @@ function downloadBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function printableCategory(category: TicketCategory): PrintableTicketCategory | undefined {
-  if (category === "guest" || category === "counter_sale" || category === "member_complimentary" || category === "member_generic") return category;
+function printableCategory(category: TicketCategory, chokiReady = false): PrintableTicketCategory | undefined {
+  if (category === "guest" || category === "counter_sale" || category === "member_complimentary" || category === "member_generic" || category === "parking") return category;
+  if (category === "choki_dhani" && chokiReady) return category;
+  if (category === "vendor") return category;
   return undefined;
 }
 
@@ -269,10 +287,12 @@ export default function BadgeDashboard() {
         throw new Error(data.error || "Ticket PDF generation failed.");
       }
       const blob = await response.blob();
-      downloadBlob(blob, `rajasthani-mela-${category}-${ticketSummary?.eventDates[ticketDay - 1] ?? ticketDay}.zip`);
+      const dateLabel = ticketSummary?.eventDates[ticketDay - 1] ?? ticketDay;
+      const filename = category === "parking" || category === "vendor" || category === "choki_dhani" ? `rajasthani-mela-${category}.zip` : `rajasthani-mela-${category}-${dateLabel}.zip`;
+      downloadBlob(blob, filename);
       const count = response.headers.get("X-Generated-Tickets") ?? "0";
       const unassigned = response.headers.get("X-Unassigned-Tickets") ?? "0";
-      setTicketResult(`${Number(count).toLocaleString()} tickets generated${Number(unassigned) ? ` · ${Number(unassigned).toLocaleString()} source IDs remain without a dated template slot` : ""}.`);
+      setTicketResult(`${Number(count).toLocaleString()} ${category === "vendor" ? "Vendor QR codes" : "tickets"} generated.`);
     } catch (cause) {
       setTicketError(cause instanceof Error ? cause.message : "Ticket PDF generation failed.");
     } finally {
@@ -292,8 +312,9 @@ export default function BadgeDashboard() {
         const data = await response.json();
         throw new Error(data.error || "Could not generate this ticket PDF.");
       }
-      downloadBlob(await response.blob(), `${id.replace(/[^\p{L}\p{N}_-]/gu, "_")}.pdf`);
-      setTicketResult(`PDF generated for ${id}.`);
+      const imageResponse = response.headers.get("Content-Type")?.includes("image/png") ?? false;
+      downloadBlob(await response.blob(), `${id.replace(/[^\p{L}\p{N}_-]/gu, "_")}.${imageResponse ? "png" : "pdf"}`);
+      setTicketResult(imageResponse ? "QR image downloaded." : "PDF downloaded.");
     } catch (cause) {
       setTicketError(cause instanceof Error ? cause.message : "Could not generate this ticket PDF.");
     } finally {
@@ -394,38 +415,28 @@ export default function BadgeDashboard() {
           <p className="text-sm text-muted-foreground">{ticketSummary.total.toLocaleString()} unique QR IDs reconciled from the source sheets · Event dates: {ticketSummary.eventDates.map((date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })).join(", ")}</p>
         </div>
         <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-3 sm:flex-row sm:items-center">
-          <label htmlFor="ticket-download-day" className="text-sm font-medium">Choose ticket PDF date</label>
+          <label htmlFor="ticket-download-day" className="text-sm font-medium">Choose date for dated tickets</label>
           <select id="ticket-download-day" aria-label="Ticket PDF date" value={ticketDay} onChange={(event) => setTicketDay(Number(event.target.value))} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
             {ticketSummary.eventDates.map((date, index) => <option key={date} value={index + 1}>{new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</option>)}
           </select>
-          <span className="text-sm text-muted-foreground">Then select Download on a category card.</span>
+          <span className="text-sm text-muted-foreground">Date applies to Guest, Counter Sale, and Member PDFs. Parking and Vendor QR exports are date-independent.</span>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(TICKET_CATEGORY_LABELS) as TicketCategory[]).filter((key) => ticketSummary.totals[key] > 0).map((key) => (
             <div key={key} className="rounded-xl border p-3">
               <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">{TICKET_CATEGORY_LABELS[key]}</span><strong>{ticketSummary.totals[key].toLocaleString()}</strong></div>
-              <p className="mt-1 text-xs text-muted-foreground">{key === "trustee" || key === "executive" || key === "reception"
-                ? "Personalized name + QR badge"
-                : key === "guest"
-                  ? `QR-only · dated designs cover ${ticketSummary.datedTemplateCapacity.guest.toLocaleString()}, leaving 50 IDs without a dated slot`
-                  : key === "counter_sale"
-                    ? `QR-only · dated designs cover ${ticketSummary.datedTemplateCapacity.counter_sale.toLocaleString()}, leaving 100 IDs without a dated slot`
-                    : key === "member_complimentary" || key === "member_generic"
-                      ? `Named tickets print name + QR; generic tickets print QR only. Workbook order is matched to dated template quantities; ${ticketSummary.datedTemplateCapacity.member.toLocaleString()} of 19,066 Member tickets have slots`
-                      : key === "choki_dhani"
-                        ? "QR-only · the workbook defines Gate and Dinner scans, but no matching ticket template is in public"
-                        : "QR-only · no ticket template or scan frequency/location rule is provided"}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{ticketCategoryDescription(key, ticketSummary)}</p>
               {key === "trustee" || key === "executive" || key === "reception" ? (
                 <Button variant="outline" size="sm" className="mt-3 w-full gap-2" disabled={!roster || busy} onClick={() => generateBadgeCategory(key)}>
                   <Download className="h-4 w-4" />Download badge ZIP
                 </Button>
-              ) : printableCategory(key) ? (
-                <Button size="sm" className="mt-3 w-full gap-2" disabled={ticketBusy} onClick={() => void downloadTicketZip(printableCategory(key)!)}>
+) : printableCategory(key, ticketSummary.chokiPrintingReady) ? (
+                <Button size="sm" className="mt-3 w-full gap-2" disabled={ticketBusy} onClick={() => void downloadTicketZip(printableCategory(key, ticketSummary.chokiPrintingReady)!)}>
                   {ticketBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                  {ticketBusy ? "Generating…" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
+                    {ticketBusy ? "Generating..." : key === "parking" ? "Download Parking PDF ZIP" : key === "vendor" ? "Download Vendor Badge + QR ZIP" : key === "choki_dhani" ? "Download Choki Dhani PDF ZIP" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
                 </Button>
               ) : (
-                <Button variant="outline" size="sm" className="mt-3 w-full" disabled title="A matching original PDF design is not available">PDF design needed</Button>
+                  <Button variant="outline" size="sm" className="mt-3 w-full" disabled title="The source IDs do not match the configured universal ticket ranges">Choki template validation needed</Button>
               )}
             </div>
           ))}
@@ -448,9 +459,9 @@ export default function BadgeDashboard() {
           {ticketResult && <p role="status" className="text-sm text-emerald-700">{ticketResult}</p>}
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input value={ticketId} onChange={(event) => setTicketId(event.target.value)} placeholder="Download one ticket by registration ID" aria-label="Ticket registration ID" />
-            <Button variant="outline" onClick={() => void downloadIndividualTicket()} disabled={ticketBusy || !ticketId.trim()}>{ticketBusy ? "Generating…" : "Download individual PDF"}</Button>
+            <Button variant="outline" onClick={() => void downloadIndividualTicket()} disabled={ticketBusy || !ticketId.trim()}>{ticketBusy ? "Generating…" : "Download individual QR/PDF"}</Button>
           </div>
-          <p className="text-xs text-muted-foreground">IDs without a corresponding date slot are listed in each ZIP generation report and are excluded from that day’s print file. Choki Dhani, Parking, and Vendor require supplied ticket artwork before PDF generation is available.</p>
+            <p className="text-xs text-muted-foreground">Choki Dhani uses the supplied universal templates without assigning dates or meal sittings. Vendor IDs have a printable badge design and QR PNGs; the Vendor scan policy remains unconfigured.</p>
         </div>
       </div>}
     </section>

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { ensureScannerIndexes, getDatabase } from "@/lib/mongodb";
 import { EVENT_ID, dateForDay, ensureEventDates, eventDay } from "@/lib/event-config";
 import { getTicketRecord } from "@/lib/ticket-data";
+import { buildScanKey, TICKET_SCAN_POLICIES } from "@/lib/scan-policy";
+import { findChokiPrintAssignment } from "@/lib/choki-print-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,11 +42,29 @@ export async function POST(req: NextRequest) {
     const record = await getTicketRecord(regNum);
     if (!record) return response("not_found", "Invalid QR Code");
 
+    const categoryPolicy = record.category === "choki_dhani"
+      ? TICKET_SCAN_POLICIES.choki_dhani
+      : record.category === "vendor"
+        ? TICKET_SCAN_POLICIES.vendor
+        : null;
+    if ((record.category === "choki_dhani" || record.category === "vendor") && !categoryPolicy) {
+      return response("configuration_required", `${record.category === "vendor" ? "Vendor" : "Choki Dhani"} scan rules are not configured.`);
+    }
+    if (categoryPolicy && !categoryPolicy.allowedLocations.includes(location)) {
+      return response("invalid", `This ticket is not valid at the ${location === "gate" ? "Gate" : "Dinner Area"}.`);
+    }
+    if (record.category === "choki_dhani") {
+      const printAssignment = findChokiPrintAssignment(record);
+      if (printAssignment?.eventDate && printAssignment.eventDate !== eventDate) {
+        return response("invalid", `This Choki Dhani ticket is assigned to ${printAssignment.eventDate}.`);
+      }
+    }
+
     if ((record.category === "member_complimentary" || record.category === "member_generic") && !record.assignedDate) {
       return response("configuration_required", "This Member ID has no dated ticket slot in the supplied print quantities.");
     }
-    if (record.dateAssignment === "unmapped") {
-      return response("configuration_required", `${record.category === "parking" ? "Parking" : "Vendor"} scan rules are not specified in the source workbook.`);
+    if (record.dateAssignment === "unmapped" && record.category !== "vendor") {
+      return response("configuration_required", "Parking scan rules are not specified in the source workbook.");
     }
     if (record.dateAssignment === "event_daily" && location !== "gate") {
       return response("invalid", "This dated ticket or badge is scanned at the Gate.");
@@ -55,17 +75,13 @@ export async function POST(req: NextRequest) {
     if (record.dateAssignment === "event_once" && location !== "gate") {
       return response("invalid", "This ticket is valid at the Gate only.");
     }
-    if (record.dateAssignment === "two_locations" && location !== "gate" && location !== "dinner") {
-      return response("invalid", "Select Gate or Dinner Area.");
-    }
     const db = await getDatabase();
     const [, configuredDates] = await Promise.all([ensureScannerIndexes(db), ensureEventDates(db)]);
     if (!configuredDates.has(eventDate)) {
       return NextResponse.json({ status: "invalid", message: "This date is not active in the configured event dates." }, { status: 400 });
     }
     const checkins = db.collection("rajasthani_mela_checkins");
-    const scanDateKey = record.dateAssignment === "event_daily" ? eventDate : "event";
-    const scanKey = `${EVENT_ID}:${location}:${scanDateKey}:${regNum}`;
+    const scanKey = buildScanKey(EVENT_ID, categoryPolicy, location, record.dateAssignment, eventDate, regNum);
     const checkinTime = new Date();
     const guest = { name: record.name, regNum: record.regNum, category: record.category, subcategory: record.subcategory ?? "" };
     const duplicateMessage = record.category === "choki_dhani"

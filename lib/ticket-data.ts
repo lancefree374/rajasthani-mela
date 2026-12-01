@@ -20,12 +20,15 @@ export interface TicketRecord {
   name: string;
   category: TicketCategory;
   subcategory?: string;
+  printFormat?: "qr_only" | "name_qr";
   dateAssignment: "event_daily" | "event_once" | "two_locations" | "unmapped";
   assignedDate?: string;
 }
 
 const WORKBOOK = "data pool.xlsx";
 const SUMMARY_WORKBOOK = "Summary with Data Pool 29-11-2026.xlsx";
+const CHOKI_QR_ONLY_IDS = [/^CDE\d+$/i, /^CDCF-\d+$/i, /^CDCH-\d+$/i];
+const CHOKI_NAME_QR_IDS = [/^SGARG\d+$/i, /^MGR\d+$/i, /^KK\d+$/i, /^RK\d+$/i, /^PRJ\d+$/i, /^KKS\d+$/i, /^MKA\d+$/i, /^PB\d+$/i, /^SD\d+$/i, /^IKD\d+$/i, /^MJ\d+$/i, /^MB\d+$/i, /^BB\d+$/i, /^KS\d+$/i];
 const HEADER_ROW = (rows: Map<string, string>[]) => rows.findIndex((row) =>
   row.get("B")?.trim().toLowerCase() === "name" &&
   row.get("C")?.trim().toLowerCase().startsWith("reg"),
@@ -57,6 +60,12 @@ function normalizedId(value: unknown) {
 
 function sourceId(value: unknown) {
   return String(value ?? "").trim();
+}
+
+export function chokiPrintFormatForId(regNum: string): "qr_only" | "name_qr" | undefined {
+  if (CHOKI_QR_ONLY_IDS.some((pattern) => pattern.test(regNum))) return "qr_only";
+  if (CHOKI_NAME_QR_IDS.some((pattern) => pattern.test(regNum))) return "name_qr";
+  return undefined;
 }
 
 async function loadTicketIndex() {
@@ -105,6 +114,7 @@ async function loadTicketIndex() {
         name,
         category: definition.category,
         subcategory: definition.category === "choki_dhani" ? name : undefined,
+        printFormat: definition.category === "choki_dhani" ? chokiPrintFormatForId(regNum) : undefined,
         dateAssignment: definition.assignment,
       });
     }
@@ -158,6 +168,20 @@ async function loadTicketIndex() {
   }
 
   const summary = await worksheetRows(SUMMARY_WORKBOOK, "SUMMARY");
+  const chokiRecords = Array.from(records.values()).filter((record) => record.category === "choki_dhani");
+  const chokiFormatCounts = { qr_only: 0, name_qr: 0 };
+  for (const record of chokiRecords) {
+    if (!record.printFormat) throw new Error(`No Choki print format is configured for ${record.regNum}.`);
+    chokiFormatCounts[record.printFormat] += 1;
+  }
+  if (chokiRecords.length !== 8700 || chokiFormatCounts.qr_only !== 6400 || chokiFormatCounts.name_qr !== 2300) {
+    throw new Error(`Choki source format counts must be 6,400 QR-only and 2,300 name + QR; found ${chokiFormatCounts.qr_only} and ${chokiFormatCounts.name_qr}.`);
+  }
+  const vendorRecords = Array.from(records.values()).filter((record) => record.category === "vendor");
+  const expectedVendorIds = new Set(Array.from({ length: 1000 }, (_, index) => String(index + 1)));
+  if (vendorRecords.length !== 1000 || new Set(vendorRecords.map((record) => record.regNum)).size !== 1000 || vendorRecords.some((record) => !expectedVendorIds.has(record.regNum))) {
+    throw new Error("Vendor source IDs must be the unique raw IDs 1 through 1000.");
+  }
   const declared: Record<string, number> = {};
   let declaredChoki = 0;
   let personalizedMemberCount: number | undefined;
@@ -213,12 +237,26 @@ export async function getTicketRecords() {
   return Array.from((await getIndex()).values());
 }
 
+export async function getTicketRecordsForCategory(category: TicketCategory) {
+  return Array.from((await getIndex()).values()).filter((record) => record.category === category);
+}
+
 export async function getTicketTotals() {
   const totals: Record<TicketCategory, number> = {
     trustee: 0, executive: 0, reception: 0, guest: 0, choki_dhani: 0,
     counter_sale: 0, member_complimentary: 0, member_generic: 0, parking: 0, vendor: 0,
   };
   for (const record of Array.from((await getIndex()).values())) totals[record.category] += 1;
+  return totals;
+}
+
+export async function getChokiPrintFormatTotals() {
+  const totals = { qr_only: 0, name_qr: 0 };
+  for (const record of Array.from((await getIndex()).values())) {
+    if (record.category !== "choki_dhani") continue;
+    if (!record.printFormat) throw new Error(`No Choki print format is configured for ${record.regNum}.`);
+    totals[record.printFormat] += 1;
+  }
   return totals;
 }
 
