@@ -147,6 +147,7 @@ export default function BadgeDashboard() {
   const [ticketCategory, setTicketCategory] = useState<PrintableTicketCategory>("guest");
   const [ticketDay, setTicketDay] = useState(1);
   const [ticketBusy, setTicketBusy] = useState(false);
+  const [ticketBusyCategory, setTicketBusyCategory] = useState<PrintableTicketCategory | "individual" | null>(null);
   const [ticketError, setTicketError] = useState("");
   const [ticketResult, setTicketResult] = useState("");
   const [ticketId, setTicketId] = useState("");
@@ -274,6 +275,7 @@ export default function BadgeDashboard() {
 
   async function downloadTicketZip(category: PrintableTicketCategory = ticketCategory) {
     setTicketBusy(true);
+    setTicketBusyCategory(category);
     setTicketError("");
     setTicketResult("");
     try {
@@ -297,6 +299,7 @@ export default function BadgeDashboard() {
       setTicketError(cause instanceof Error ? cause.message : "Ticket PDF generation failed.");
     } finally {
       setTicketBusy(false);
+      setTicketBusyCategory(null);
     }
   }
 
@@ -304,6 +307,7 @@ export default function BadgeDashboard() {
     const id = ticketId.trim();
     if (!id) return;
     setTicketBusy(true);
+    setTicketBusyCategory("individual");
     setTicketError("");
     setTicketResult("");
     try {
@@ -319,6 +323,7 @@ export default function BadgeDashboard() {
       setTicketError(cause instanceof Error ? cause.message : "Could not generate this ticket PDF.");
     } finally {
       setTicketBusy(false);
+      setTicketBusyCategory(null);
     }
   }
 
@@ -432,8 +437,8 @@ export default function BadgeDashboard() {
                 </Button>
 ) : printableCategory(key, ticketSummary.chokiPrintingReady) ? (
                 <Button size="sm" className="mt-3 w-full gap-2" disabled={ticketBusy} onClick={() => void downloadTicketZip(printableCategory(key, ticketSummary.chokiPrintingReady)!)}>
-                  {ticketBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                    {ticketBusy ? "Generating..." : key === "parking" ? "Download Parking PDF ZIP" : key === "vendor" ? "Download Vendor Badge + QR ZIP" : key === "choki_dhani" ? "Download Choki Dhani PDF ZIP" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
+                  {ticketBusyCategory === key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                    {ticketBusyCategory === key ? "Generating..." : key === "parking" ? "Download Parking PDF ZIP" : key === "vendor" ? "Download Vendor Badge + QR ZIP" : key === "choki_dhani" ? "Download Choki Dhani PDF ZIP" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
                 </Button>
               ) : (
                   <Button variant="outline" size="sm" className="mt-3 w-full" disabled title="The source IDs do not match the configured universal ticket ranges">Choki template validation needed</Button>
@@ -451,15 +456,15 @@ export default function BadgeDashboard() {
               <option value="guest">Guest</option><option value="counter_sale">Counter Sale</option><option value="member">Member (both types)</option><option value="member_complimentary">Member complimentary</option><option value="member_generic">Generic Member</option>
             </select>
             <Button onClick={() => void downloadTicketZip()} disabled={ticketBusy} className="gap-2">
-              {ticketBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              {ticketBusy ? "Generating PDF and ZIP…" : "Generate dated PDF ZIP"}
+              {ticketBusyCategory === ticketCategory ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {ticketBusyCategory === ticketCategory ? "Generating PDF and ZIP…" : "Generate dated PDF ZIP"}
             </Button>
           </div>
           {ticketError && <p role="alert" className="text-sm text-destructive">{ticketError}</p>}
           {ticketResult && <p role="status" className="text-sm text-emerald-700">{ticketResult}</p>}
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input value={ticketId} onChange={(event) => setTicketId(event.target.value)} placeholder="Download one ticket by registration ID" aria-label="Ticket registration ID" />
-            <Button variant="outline" onClick={() => void downloadIndividualTicket()} disabled={ticketBusy || !ticketId.trim()}>{ticketBusy ? "Generating…" : "Download individual QR/PDF"}</Button>
+            <Button variant="outline" onClick={() => void downloadIndividualTicket()} disabled={ticketBusy || !ticketId.trim()}>{ticketBusyCategory === "individual" ? "Generating…" : "Download individual QR/PDF"}</Button>
           </div>
             <p className="text-xs text-muted-foreground">Choki Dhani uses the supplied universal templates without assigning dates or meal sittings. Vendor IDs have a printable badge design and QR PNGs; the Vendor scan policy remains unconfigured.</p>
         </div>
