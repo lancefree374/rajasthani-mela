@@ -16,7 +16,7 @@ type RosterResponse = {
 };
 
 type TicketSummary = { totals: Record<TicketCategory, number>; total: number; eventDates: string[]; datedTemplateCapacity: { guest: number; counter_sale: number; member: number } };
-type PrintableTicketCategory = "guest" | "counter_sale" | "member";
+type PrintableTicketCategory = "guest" | "counter_sale" | "member" | "member_complimentary" | "member_generic";
 
 const PAGE_SIZE = 30;
 const CATEGORY_LABELS: Record<BadgeCategory, string> = {
@@ -105,6 +105,11 @@ function downloadBlob(blob: Blob, filename: string) {
   link.download = filename;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function printableCategory(category: TicketCategory): PrintableTicketCategory | undefined {
+  if (category === "guest" || category === "counter_sale" || category === "member_complimentary" || category === "member_generic") return category;
+  return undefined;
 }
 
 export default function BadgeDashboard() {
@@ -231,6 +236,12 @@ export default function BadgeDashboard() {
     if (roster) void generateZip(roster.attendees, "rajasthani-mela-badges.zip");
   }
 
+  function generateBadgeCategory(categoryKey: BadgeCategory) {
+    if (!roster) return;
+    const attendees = roster.attendees.filter((attendee) => attendee.category === categoryKey);
+    void generateZip(attendees, `rajasthani-mela-${categoryKey}-badges.zip`);
+  }
+
   function toggleSelectedCategory(value: BadgeCategory) {
     setSelectedCategories((current) => current.includes(value)
       ? current.filter((item) => item !== value)
@@ -243,7 +254,7 @@ export default function BadgeDashboard() {
     void generateZip(selected, "rajasthani-mela-selected-badges.zip");
   }
 
-  async function downloadTicketZip() {
+  async function downloadTicketZip(category: PrintableTicketCategory = ticketCategory) {
     setTicketBusy(true);
     setTicketError("");
     setTicketResult("");
@@ -251,14 +262,14 @@ export default function BadgeDashboard() {
       const response = await fetch("/api/tickets/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category: ticketCategory, day: ticketDay }),
+        body: JSON.stringify({ category, day: ticketDay }),
       });
       if (!response.ok) {
         const data = await response.json();
         throw new Error(data.error || "Ticket PDF generation failed.");
       }
       const blob = await response.blob();
-      downloadBlob(blob, `rajasthani-mela-${ticketCategory}-${ticketSummary?.eventDates[ticketDay - 1] ?? ticketDay}.zip`);
+      downloadBlob(blob, `rajasthani-mela-${category}-${ticketSummary?.eventDates[ticketDay - 1] ?? ticketDay}.zip`);
       const count = response.headers.get("X-Generated-Tickets") ?? "0";
       const unassigned = response.headers.get("X-Unassigned-Tickets") ?? "0";
       setTicketResult(`${Number(count).toLocaleString()} tickets generated${Number(unassigned) ? ` · ${Number(unassigned).toLocaleString()} source IDs remain without a dated template slot` : ""}.`);
@@ -316,10 +327,15 @@ export default function BadgeDashboard() {
             <p className="mt-1 flex items-center gap-2 text-2xl font-bold"><Users className="h-5 w-5 text-primary" />{roster.total}</p>
           </div>
           {(Object.keys(CATEGORY_LABELS) as BadgeCategory[]).map((key) => (
-            <button key={key} onClick={() => selectCategory(key)} className={`rounded-2xl border bg-card p-4 text-left transition hover:border-primary/60 ${category === key ? "border-primary ring-1 ring-primary/30" : ""}`}>
-              <p className="text-xs text-muted-foreground">{CATEGORY_LABELS[key]}</p>
-              <p className="mt-1 text-2xl font-bold">{roster.counts[key]}</p>
-            </button>
+            <div key={key} className={`rounded-2xl border bg-card p-4 transition ${category === key ? "border-primary ring-1 ring-primary/30" : ""}`}>
+              <button onClick={() => selectCategory(key)} className="block w-full text-left">
+                <p className="text-xs text-muted-foreground">{CATEGORY_LABELS[key]}</p>
+                <p className="mt-1 text-2xl font-bold">{roster.counts[key]}</p>
+              </button>
+              <Button variant="outline" size="sm" className="mt-3 w-full gap-2" disabled={busy} onClick={() => generateBadgeCategory(key)}>
+                <Download className="h-4 w-4" />Download this category ZIP
+              </Button>
+            </div>
           ))}
         </div>
 
@@ -377,6 +393,13 @@ export default function BadgeDashboard() {
           <h3 className="font-semibold">Event ticket source</h3>
           <p className="text-sm text-muted-foreground">{ticketSummary.total.toLocaleString()} unique QR IDs reconciled from the source sheets · Event dates: {ticketSummary.eventDates.map((date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })).join(", ")}</p>
         </div>
+        <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-3 sm:flex-row sm:items-center">
+          <label htmlFor="ticket-download-day" className="text-sm font-medium">Choose ticket PDF date</label>
+          <select id="ticket-download-day" aria-label="Ticket PDF date" value={ticketDay} onChange={(event) => setTicketDay(Number(event.target.value))} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+            {ticketSummary.eventDates.map((date, index) => <option key={date} value={index + 1}>{new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</option>)}
+          </select>
+          <span className="text-sm text-muted-foreground">Then select Download on a category card.</span>
+        </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(TICKET_CATEGORY_LABELS) as TicketCategory[]).filter((key) => ticketSummary.totals[key] > 0).map((key) => (
             <div key={key} className="rounded-xl border p-3">
@@ -392,20 +415,29 @@ export default function BadgeDashboard() {
                       : key === "choki_dhani"
                         ? "QR-only · the workbook defines Gate and Dinner scans, but no matching ticket template is in public"
                         : "QR-only · no ticket template or scan frequency/location rule is provided"}</p>
+              {key === "trustee" || key === "executive" || key === "reception" ? (
+                <Button variant="outline" size="sm" className="mt-3 w-full gap-2" disabled={!roster || busy} onClick={() => generateBadgeCategory(key)}>
+                  <Download className="h-4 w-4" />Download badge ZIP
+                </Button>
+              ) : printableCategory(key) ? (
+                <Button size="sm" className="mt-3 w-full gap-2" disabled={ticketBusy} onClick={() => void downloadTicketZip(printableCategory(key)!)}>
+                  {ticketBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                  {ticketBusy ? "Generating…" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" className="mt-3 w-full" disabled title="A matching original PDF design is not available">PDF design needed</Button>
+              )}
             </div>
           ))}
         </div>
         <div className="space-y-4 border-t pt-4">
           <div>
-            <h3 className="font-semibold">Print dated ticket PDFs</h3>
-            <p className="text-sm text-muted-foreground">Adds each unique source registration ID as a QR to its matching supplied date and ticket design. Named Member tickets also include the attendee name.</p>
+            <h3 className="font-semibold">Generate a selected ticket PDF ZIP</h3>
+            <p className="text-sm text-muted-foreground">Use this for Guest, Counter Sale, or all Member tickets for the selected date.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <select aria-label="Ticket category" value={ticketCategory} onChange={(event) => setTicketCategory(event.target.value as PrintableTicketCategory)} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-              <option value="guest">Guest</option><option value="counter_sale">Counter Sale</option><option value="member">Member</option>
-            </select>
-            <select aria-label="Ticket event date" value={ticketDay} onChange={(event) => setTicketDay(Number(event.target.value))} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-              {ticketSummary.eventDates.map((date, index) => <option key={date} value={index + 1}>{new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</option>)}
+              <option value="guest">Guest</option><option value="counter_sale">Counter Sale</option><option value="member">Member (both types)</option><option value="member_complimentary">Member complimentary</option><option value="member_generic">Generic Member</option>
             </select>
             <Button onClick={() => void downloadTicketZip()} disabled={ticketBusy} className="gap-2">
               {ticketBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}

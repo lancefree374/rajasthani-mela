@@ -8,7 +8,7 @@ import { generateTicketPdf } from "@/lib/ticket-pdf";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type PrintableCategory = "guest" | "counter_sale" | "member";
+type PrintableCategory = "guest" | "counter_sale" | "member" | "member_complimentary" | "member_generic";
 
 function kindForRecord(category: string): PrintableTicketKind | undefined {
   if (category === "guest") return "guest";
@@ -56,15 +56,25 @@ export async function POST(req: NextRequest) {
     const category = payload.category as PrintableCategory;
     const day = Number(payload.day);
     const date = dateForDay(day);
-    if (!date || !["guest", "counter_sale", "member"].includes(category)) {
+    if (!date || !["guest", "counter_sale", "member", "member_complimentary", "member_generic"].includes(category)) {
       return NextResponse.json({ error: "Choose Guest, Counter Sale, or Member and one of the eight event dates." }, { status: 400 });
     }
 
     const allDayRecords = await getTicketRecordsForDay(day);
     const records = category === "member"
       ? allDayRecords.filter((record) => record.category === "member_complimentary" || record.category === "member_generic")
-      : allDayRecords.filter((record) => record.category === category);
-    const groups: PrintableTicketKind[] = category === "member" ? ["member_named", "member_generic"] : [category];
+      : category === "member_complimentary"
+        ? allDayRecords.filter((record) => record.category === "member_complimentary")
+        : category === "member_generic"
+          ? allDayRecords.filter((record) => record.category === "member_generic")
+          : allDayRecords.filter((record) => record.category === category);
+    const groups: PrintableTicketKind[] = category === "member"
+      ? ["member_named", "member_generic"]
+      : category === "member_complimentary"
+        ? ["member_named"]
+        : category === "member_generic"
+          ? ["member_generic"]
+          : [category];
     const templates = await getTicketTemplates();
     const zip = new JSZip();
     const generated: Array<{ file: string; count: number }> = [];
@@ -84,7 +94,11 @@ export async function POST(req: NextRequest) {
     const unassigned = (await getUnassignedTicketRecords()).filter((record) =>
       category === "member"
         ? record.category === "member_complimentary" || record.category === "member_generic"
-        : record.category === category,
+        : category === "member_complimentary"
+          ? record.category === "member_complimentary"
+          : category === "member_generic"
+            ? record.category === "member_generic"
+            : record.category === category,
     );
     const report = {
       category,
