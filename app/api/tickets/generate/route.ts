@@ -150,9 +150,10 @@ export async function POST(req: NextRequest) {
     const payload = await req.json();
     const category = payload.category as PrintableCategory;
     if (category === "vendor") {
-      const records = (await getTicketRecordsForCategory("vendor")).sort((a, b) => Number(a.regNum) - Number(b.regNum));
-      if (records.length !== 1000 || new Set(records.map((record) => record.regNum)).size !== 1000) {
-        return NextResponse.json({ error: "Vendor QR export requires the unique source IDs 1 through 1000." }, { status: 409 });
+      const expectedVendorIds = new Set(Array.from({ length: 1000 }, (_, index) => `VENDOR${index + 1}`));
+      const records = (await getTicketRecordsForCategory("vendor")).sort((a, b) => Number(a.regNum.slice(6)) - Number(b.regNum.slice(6)));
+      if (records.length !== 1000 || new Set(records.map((record) => record.regNum)).size !== 1000 || records.some((record) => !expectedVendorIds.has(record.regNum))) {
+        return NextResponse.json({ error: "Vendor QR export requires the unique IDs VENDOR1 through VENDOR1000." }, { status: 409 });
       }
       const zip = new JSZip();
       const qrBuffers: Buffer[] = [];
@@ -174,10 +175,10 @@ export async function POST(req: NextRequest) {
         qrOnly: true,
         generatedQrCodes: records.length,
         badgePdfGenerated: true,
-        badgeArtwork: "exe-committee.jpeg, adapted with Vendor banner",
-        scanPolicy: "unconfigured",
+        badgeArtwork: "Rajasthani-Mela-Vendor-Pass-A6.pdf.pdf",
+        scanPolicy: "one_gate_scan_per_day_any_event_day",
         quietZoneModules: 4,
-        qrPayloadsPreserveRawRegistrationIds: true,
+        qrPayloadsUseVendorRegistrationIds: true,
       };
       zip.file("vendor/generation-report.json", JSON.stringify(report, null, 2));
       return zipDownload(zip, "rajasthani-mela-vendor-badges.zip", records.length);

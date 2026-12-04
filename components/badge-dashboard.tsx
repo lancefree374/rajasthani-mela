@@ -50,7 +50,7 @@ function ticketCategoryDescription(key: TicketCategory, summary: TicketSummary) 
   if (key === "member_complimentary") return "Named member tickets: 288 members × 32 IDs each (4 per member per event day), printed with name + QR. Includes VINOD KR AGARWAL (T-001-1/1 to T-001-1/32). All 9,216 named IDs have dated PDF slots.";
   if (key === "member_generic") return `Generic member tickets are QR-only. Dated designs cover ${summary.datedTemplateCapacity.member_generic.toLocaleString()} of 9,850; 66 IDs have no dated slot and are reported in the ZIP.`;
   if (key === "parking") return "QR-only using the supplied Parking square. A Parking scan frequency/location rule is not present in the workbook.";
-  return "QR-only; all 1,000 Vendor IDs (1–1000) use the Rajasthani Mela committee artwork style. The ZIP includes a printable badge PDF and individual PNG QR codes. Vendor scan rules remain unconfigured.";
+  return "QR-only Vendor passes use IDs VENDOR1–VENDOR1000. Each QR allows one Gate entry per event day and no Dinner Area entry. The ZIP includes the A6 printable pass PDF and individual PNG QR codes.";
 }
 
 function safeFilename(attendee: BadgeAttendee) {
@@ -493,7 +493,7 @@ export default function BadgeDashboard() {
             <Input value={ticketId} onChange={(event) => setTicketId(event.target.value)} placeholder="Download one ticket by registration ID" aria-label="Ticket registration ID" />
             <Button variant="outline" onClick={() => void downloadIndividualTicket()} disabled={ticketBusy || !ticketId.trim()}>{ticketBusyCategory === "individual" ? "Generating…" : "Download individual QR/PDF"}</Button>
           </div>
-            <p className="text-xs text-muted-foreground">Choki Dhani uses the supplied universal templates without assigning dates or meal sittings. Vendor IDs have a printable badge design and QR PNGs; the Vendor scan policy remains unconfigured.</p>
+            <p className="text-xs text-muted-foreground">Choki Dhani uses the supplied universal templates without assigning dates or meal sittings. Vendor passes use VENDOR1–VENDOR1000 QR IDs, each valid for one Gate entry per event day.</p>
         </div>
       </div>}
     </section>

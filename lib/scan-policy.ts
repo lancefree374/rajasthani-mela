@@ -5,16 +5,18 @@ export interface ScanPolicy {
   frequency: "once_per_location_per_event" | "once_per_location_per_day" | "once_per_event";
 }
 
-/** Vendor remains null until its actual scan rules are supplied. */
 export const TICKET_SCAN_POLICIES: {
   choki_dhani: ScanPolicy | null;
-  vendor: ScanPolicy | null;
+  vendor: ScanPolicy;
 } = {
   choki_dhani: {
     allowedLocations: ["gate", "dinner"],
     frequency: "once_per_location_per_event",
   },
-  vendor: null,
+  vendor: {
+    allowedLocations: ["gate"],
+    frequency: "once_per_location_per_day",
+  },
 };
 
 export function buildScanKey(

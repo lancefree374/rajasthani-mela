@@ -94,7 +94,7 @@ async function loadTicketIndex() {
     { sheet: "CHOKI DHANI", category: "choki_dhani", assignment: "two_locations" },
     { sheet: "SALE", category: "counter_sale", assignment: "event_once" },
     { sheet: "PARKING", category: "parking", assignment: "unmapped" },
-    { sheet: "VENDOR ", category: "vendor", assignment: "unmapped" },
+    { sheet: "VENDOR ", category: "vendor", assignment: "event_daily" },
   ];
 
   const sheetData = await Promise.all(sheets.map((definition) => worksheetRows(WORKBOOK, definition.sheet)));
@@ -110,7 +110,7 @@ async function loadTicketIndex() {
       const name = row.get("B")?.trim() ?? "";
       if (!regNum || !name || name.toLowerCase() === "name") continue;
       add({
-        regNum,
+        regNum: definition.category === "vendor" ? `VENDOR${regNum}` : regNum,
         name,
         category: definition.category,
         subcategory: definition.category === "choki_dhani" ? name : undefined,
@@ -178,9 +178,9 @@ async function loadTicketIndex() {
     throw new Error(`Choki source format counts must be 6,400 QR-only and 2,300 name + QR; found ${chokiFormatCounts.qr_only} and ${chokiFormatCounts.name_qr}.`);
   }
   const vendorRecords = Array.from(records.values()).filter((record) => record.category === "vendor");
-  const expectedVendorIds = new Set(Array.from({ length: 1000 }, (_, index) => String(index + 1)));
+  const expectedVendorIds = new Set(Array.from({ length: 1000 }, (_, index) => `VENDOR${index + 1}`));
   if (vendorRecords.length !== 1000 || new Set(vendorRecords.map((record) => record.regNum)).size !== 1000 || vendorRecords.some((record) => !expectedVendorIds.has(record.regNum))) {
-    throw new Error("Vendor source IDs must be the unique raw IDs 1 through 1000.");
+    throw new Error("Vendor source IDs must map to the unique QR IDs VENDOR1 through VENDOR1000.");
   }
   const declared: Record<string, number> = {};
   let declaredChoki = 0;
@@ -230,7 +230,15 @@ async function getIndex() {
 }
 
 export async function getTicketRecord(regNum: string) {
-  return findTicketRecord(normalizedId(regNum));
+  const key = normalizedId(regNum);
+  const record = await findTicketRecord(key);
+  if (record) return record.category === "vendor" && /^\d+$/.test(key) ? undefined : record;
+
+  // Resolve existing numeric Vendor records until the ticket seed is refreshed.
+  const vendorMatch = key.match(/^VENDOR([1-9]\d{0,2}|1000)$/);
+  if (!vendorMatch) return undefined;
+  const legacyRecord = await findTicketRecord(vendorMatch[1]);
+  return legacyRecord?.category === "vendor" ? { ...legacyRecord, regNum: key, dateAssignment: "event_daily" as const } : undefined;
 }
 
 export async function getTicketRecords() {

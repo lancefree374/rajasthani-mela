@@ -29,22 +29,18 @@ export async function generateParkingPdf(records: TicketRecord[]): Promise<Uint8
   }, { qrSize: 300, includeName: false });
 }
 
-/** Vendor uses the existing Rajasthani Mela committee artwork, with its blank
- * central panel and category banner. The source JPEG remains unmodified. */
+/** Vendor uses the supplied A6 pass artwork and centers each QR in its blank frame. */
 export async function generateVendorPdf(records: TicketRecord[], qrBuffers?: Uint8Array[]): Promise<Uint8Array> {
   if (!records.length) throw new Error("There are no Vendor IDs to print.");
   if (qrBuffers && qrBuffers.length !== records.length) throw new Error("Vendor QR image count does not match its badge records.");
-  const artwork = await fs.readFile(path.join(process.cwd(), "public", "exe-committee.jpeg"));
+  const artwork = await fs.readFile(path.join(process.cwd(), "public", "Rajasthani-Mela-Vendor-Pass-A6.pdf.pdf"));
   const output = await PDFDocument.create();
-  const image = await output.embedJpg(artwork);
-  const scale = 0.5;
-  const pageWidth = image.width * scale;
-  const pageHeight = image.height * scale;
-  const pagePanel = { left: 92, top: 449, width: 377, height: 149 };
-  const qrSize = 112;
-  const qrX = pageWidth / 2 - qrSize / 2;
-  const qrY = pageHeight - (pagePanel.top + pagePanel.height / 2) - qrSize / 2;
-  const font = await output.embedFont(StandardFonts.TimesRomanBold);
+  const [background] = await output.embedPdf(artwork, [0]);
+  const pageWidth = background.width;
+  const pageHeight = background.height;
+  const qrSize = 105;
+  const qrX = (pageWidth - qrSize) / 2;
+  const qrY = pageHeight * 0.33 - qrSize / 2;
 
   for (let offset = 0; offset < records.length; offset += 50) {
     const batch = records.slice(offset, offset + 50);
@@ -54,18 +50,7 @@ export async function generateVendorPdf(records: TicketRecord[], qrBuffers?: Uin
     }))));
     batch.forEach((_, index) => {
       const page = output.addPage([pageWidth, pageHeight]);
-      page.drawImage(image, { x: 0, y: 0, width: pageWidth, height: pageHeight });
-      // Cover the existing two-line role title while preserving its gold frame.
-      page.drawRectangle({ x: 105, y: 42, width: pageWidth - 210, height: 45, color: rgb(0.19, 0.015, 0.035) });
-      const title = "VENDOR";
-      const titleSize = 22;
-      page.drawText(title, {
-        x: (pageWidth - font.widthOfTextAtSize(title, titleSize)) / 2,
-        y: 54,
-        size: titleSize,
-        font,
-        color: rgb(0.96, 0.76, 0.2),
-      });
+      page.drawPage(background, { x: 0, y: 0, width: pageWidth, height: pageHeight });
       page.drawImage(qrs[index], { x: qrX, y: qrY, width: qrSize, height: qrSize });
     });
   }
