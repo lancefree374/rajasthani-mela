@@ -5,13 +5,13 @@ import QRCode from "qrcode";
 import { dateForDay, eventDay } from "@/lib/event-config";
 import { chokiPrintFormatForId, getTicketRecord, getTicketRecordsForCategory, getTicketRecordsForDay, getUnassignedTicketRecords } from "@/lib/ticket-data";
 import { getTicketTemplates, type PrintableTicketKind } from "@/lib/ticket-templates";
-import { generateParkingPdf, generateTicketPdf, generateTicketPdfFromArtwork, generateVendorPdf } from "@/lib/ticket-pdf";
+import { generateFamilyPdf, generateParkingPdf, generateTicketPdf, generateTicketPdfFromArtwork, generateVendorPdf } from "@/lib/ticket-pdf";
 import { CHOKI_PRINT_ASSIGNMENTS, chokiAssignmentMatches, hasCompleteChokiPrintMapping, type ChokiPrintAssignment } from "@/lib/choki-print-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type PrintableCategory = "guest" | "counter_sale" | "member" | "member_complimentary" | "member_generic" | "parking" | "choki_dhani" | "vendor";
+type PrintableCategory = "guest" | "counter_sale" | "member" | "member_complimentary" | "member_generic" | "parking" | "choki_dhani" | "vendor" | "family";
 
 function zipDownload(zip: JSZip, filename: string, generated: number, unassigned = 0) {
   const nodeStream = zip.generateNodeStream({ type: "nodebuffer", compression: "STORE", streamFiles: true });
@@ -113,6 +113,16 @@ export async function GET(req: NextRequest) {
         },
       });
     }
+    if (record.category === "family") {
+      const pdf = await generateFamilyPdf([record]);
+      return new NextResponse(Buffer.from(pdf), {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `attachment; filename="${record.regNum}.pdf"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
     if (record.category === "vendor") {
       const png = await QRCode.toBuffer(record.regNum, { type: "png", errorCorrectionLevel: "H", margin: 4, width: 512 });
       return new NextResponse(Buffer.from(png), {
@@ -149,6 +159,33 @@ export async function POST(req: NextRequest) {
   try {
     const payload = await req.json();
     const category = payload.category as PrintableCategory;
+    if (category === "family") {
+      const records = (await getTicketRecordsForCategory("family")).sort((a, b) => Number(a.regNum.slice(4)) - Number(b.regNum.slice(4)));
+      const expectedFamilyIds = new Set(Array.from({ length: 300 }, (_, index) => `FAM-${index + 1}`));
+      if (records.length !== 300 || new Set(records.map((record) => record.regNum.toUpperCase())).size !== 300 || records.some((record) => !expectedFamilyIds.has(record.regNum.toUpperCase()))) {
+        return NextResponse.json({ error: "Family badge export requires the unique IDs Fam-1 through Fam-300." }, { status: 409 });
+      }
+      const zip = new JSZip();
+      for (let offset = 0; offset < records.length; offset += 50) {
+        const batch = records.slice(offset, offset + 50);
+        const pngs = await Promise.all(batch.map((record) => QRCode.toBuffer(record.regNum, {
+          type: "png", errorCorrectionLevel: "H", margin: 4, width: 512,
+        })));
+        batch.forEach((record, index) => zip.file(`family/qr/${record.regNum}.png`, pngs[index], { compression: "STORE" }));
+      }
+      const pdf = await generateFamilyPdf(records);
+      zip.file("family/family-badges.pdf", pdf, { compression: "STORE" });
+      zip.file("family/generation-report.json", JSON.stringify({
+        category,
+        generatedQrCodes: records.length,
+        badgePdfGenerated: true,
+        badgeArtwork: "Rajasthani-Mela-Family-Badge-A6.pdf (1).pdf",
+        qrIdRange: "Fam-1 through Fam-300",
+        scanPolicy: "one_gate_scan_per_day_any_event_day",
+        allowedLocations: ["gate"],
+      }, null, 2));
+      return zipDownload(zip, "rajasthani-mela-family-badges.zip", records.length);
+    }
     if (category === "vendor") {
       const expectedVendorIds = new Set(Array.from({ length: 1000 }, (_, index) => `VENDOR${index + 1}`));
       const records = (await getTicketRecordsForCategory("vendor")).sort((a, b) => Number(a.regNum.slice(6)) - Number(b.regNum.slice(6)));

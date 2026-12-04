@@ -27,6 +27,7 @@ export async function GET() {
         member: "date_ranges_not_encoded_in_rows_and_66_generic_ids_have_no_dated_template_slot",
         parking: "artwork_available_scan_rules_missing",
         vendor: "badge_zip_ready_one_gate_scan_per_event_day",
+        family: "badge_zip_ready_one_gate_scan_per_event_day",
       },
       chokiPrintFormatTotals,
       chokiPrintingReady,

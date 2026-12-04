@@ -12,6 +12,14 @@ export interface QrPanel {
   height: number;
 }
 
+export const FAMILY_BADGE_ARTWORK = "Rajasthani-Mela-Family-Badge-A6.pdf (1).pdf";
+export const FAMILY_BADGE_QR_PANEL: QrPanel = {
+  centerX: 148.875,
+  centerYFromTop: 162,
+  width: 154,
+  height: 104,
+};
+
 export async function generateTicketPdf(records: TicketRecord[], template: TicketTemplate): Promise<Uint8Array> {
   const panel = qrPanelForDay(template.day);
   return generateTicketPdfFromArtwork(records, template.file, panel, {
@@ -55,6 +63,10 @@ export async function generateVendorPdf(records: TicketRecord[], qrBuffers?: Uin
     });
   }
   return output.save({ useObjectStreams: true });
+}
+
+export async function generateFamilyPdf(records: TicketRecord[]): Promise<Uint8Array> {
+  return generateTicketPdfFromArtwork(records, FAMILY_BADGE_ARTWORK, FAMILY_BADGE_QR_PANEL, { qrSize: 82 });
 }
 
 export async function generateTicketPdfFromArtwork(

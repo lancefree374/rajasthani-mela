@@ -13,7 +13,8 @@ export type TicketCategory =
   | "member_complimentary"
   | "member_generic"
   | "parking"
-  | "vendor";
+  | "vendor"
+  | "family";
 
 export interface TicketRecord {
   regNum: string;
@@ -120,6 +121,15 @@ async function loadTicketIndex() {
     }
   }
 
+  for (let number = 1; number <= 300; number += 1) {
+    add({
+      regNum: `Fam-${number}`,
+      name: `Family Pass ${number}`,
+      category: "family",
+      dateAssignment: "event_daily",
+    });
+  }
+
   const memberRows = await worksheetRows(WORKBOOK, "MEMBER ENT");
   for (const row of memberRows.slice(1)) {
     const regNum = sourceId(row.get("C"));
@@ -182,6 +192,11 @@ async function loadTicketIndex() {
   if (vendorRecords.length !== 1000 || new Set(vendorRecords.map((record) => record.regNum)).size !== 1000 || vendorRecords.some((record) => !expectedVendorIds.has(record.regNum))) {
     throw new Error("Vendor source IDs must map to the unique QR IDs VENDOR1 through VENDOR1000.");
   }
+  const familyRecords = Array.from(records.values()).filter((record) => record.category === "family");
+  const expectedFamilyIds = new Set(Array.from({ length: 300 }, (_, index) => `FAM-${index + 1}`));
+  if (familyRecords.length !== 300 || familyRecords.some((record) => !expectedFamilyIds.has(record.regNum.toUpperCase()))) {
+    throw new Error("Family badge IDs must cover Fam-1 through Fam-300 exactly.");
+  }
   const declared: Record<string, number> = {};
   let declaredChoki = 0;
   let personalizedMemberCount: number | undefined;
@@ -236,9 +251,15 @@ export async function getTicketRecord(regNum: string) {
 
   // Resolve existing numeric Vendor records until the ticket seed is refreshed.
   const vendorMatch = key.match(/^VENDOR([1-9]\d{0,2}|1000)$/);
-  if (!vendorMatch) return undefined;
-  const legacyRecord = await findTicketRecord(vendorMatch[1]);
-  return legacyRecord?.category === "vendor" ? { ...legacyRecord, regNum: key, dateAssignment: "event_daily" as const } : undefined;
+  if (vendorMatch) {
+    const legacyRecord = await findTicketRecord(vendorMatch[1]);
+    if (legacyRecord?.category === "vendor") return { ...legacyRecord, regNum: key, dateAssignment: "event_daily" as const };
+  }
+  const familyMatch = key.match(/^FAM-([1-9]\d{0,2})$/);
+  const familyNumber = Number(familyMatch?.[1]);
+  return familyMatch && familyNumber <= 300
+    ? { regNum: `Fam-${familyNumber}`, name: `Family Pass ${familyNumber}`, category: "family", dateAssignment: "event_daily" }
+    : undefined;
 }
 
 export async function getTicketRecords() {
@@ -252,7 +273,7 @@ export async function getTicketRecordsForCategory(category: TicketCategory) {
 export async function getTicketTotals() {
   const totals: Record<TicketCategory, number> = {
     trustee: 0, executive: 0, reception: 0, guest: 0, choki_dhani: 0,
-    counter_sale: 0, member_complimentary: 0, member_generic: 0, parking: 0, vendor: 0,
+    counter_sale: 0, member_complimentary: 0, member_generic: 0, parking: 0, vendor: 0, family: 0,
   };
   for (const record of Array.from((await getIndex()).values())) totals[record.category] += 1;
   return totals;
