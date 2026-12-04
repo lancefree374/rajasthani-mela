@@ -244,7 +244,7 @@ async function getIndex() {
   return ticketIndexPromise;
 }
 
-export async function getTicketRecord(regNum: string) {
+export async function getTicketRecord(regNum: string): Promise<TicketRecord | undefined> {
   const key = normalizedId(regNum);
   const record = await findTicketRecord(key);
   if (record) return record.category === "vendor" && /^\d+$/.test(key) ? undefined : record;
