@@ -86,27 +86,54 @@ async function makeBadge(attendee: BadgeAttendee): Promise<Blob> {
   context.drawImage(template, 0, 0);
 
   const trustee = attendee.category === "trustee";
-  const qrSize = trustee ? Math.round(canvas.width * 0.225) : Math.round(canvas.width * 0.16);
+  const qrSize = trustee ? Math.round(canvas.width * 0.205) : Math.round(canvas.width * 0.15);
   const centerX = canvas.width / 2;
-  const qrY = trustee ? canvas.height * 0.704 : canvas.height * 0.69;
-  const nameY = trustee ? canvas.height * 0.665 : canvas.height * 0.66;
-  const textWidth = canvas.width * (trustee ? 0.51 : 0.62);
+  const qrY = trustee ? canvas.height * 0.707 : canvas.height * 0.72;
+  const nameY = trustee ? canvas.height * 0.673 : canvas.height * 0.69;
+  // Keep committee names within the narrower upper portion of the white panel,
+  // where its gold border curves inward around long lines.
+  const textWidth = canvas.width * (trustee ? 0.51 : 0.52);
 
   context.save();
   context.fillStyle = "#321414";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  let fontSize = canvas.width * (trustee ? 0.036 : 0.031);
+  let fontSize = canvas.width * (trustee ? 0.04 : 0.035);
+  let nameLines: string[] = [];
   do {
     context.font = `700 ${Math.round(fontSize)}px Arial, sans-serif`;
-    if (context.measureText(attendee.name).width <= textWidth || fontSize <= 16) break;
+    const words = attendee.name.trim().split(/\s+/);
+    const lines: string[] = [];
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && context.measureText(candidate).width > textWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line) lines.push(line);
+    nameLines = lines;
+    if (lines.length <= 3 && lines.every((part) => context.measureText(part).width <= textWidth)) break;
     fontSize -= 1;
   } while (fontSize > 16);
-  context.fillText(attendee.name, centerX, nameY, textWidth);
+  const lineHeight = Math.round(fontSize * 1.08);
+  nameLines.forEach((line, index) => {
+    context.fillText(line, centerX, nameY + (index - (nameLines.length - 1) / 2) * lineHeight, textWidth);
+  });
   context.imageSmoothingEnabled = false;
   context.fillStyle = "#ffffff";
   context.fillRect(centerX - qrSize / 2 - 5, qrY - 5, qrSize + 10, qrSize + 10);
   context.drawImage(qr, centerX - qrSize / 2, qrY, qrSize, qrSize);
+  if (trustee) {
+    context.fillStyle = "#321414";
+    context.font = `700 ${Math.round(canvas.width * 0.022)}px Arial, sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(attendee.regNum, centerX, qrY + qrSize + canvas.height * 0.014, canvas.width * 0.4);
+  }
   context.restore();
 
   return new Promise((resolve, reject) => {
