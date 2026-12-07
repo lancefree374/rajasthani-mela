@@ -6,7 +6,7 @@ import { dateForDay, eventDay } from "@/lib/event-config";
 import { chokiPrintFormatForId, getTicketRecord, getTicketRecordsForCategory, getTicketRecordsForDay, getUnassignedTicketRecords } from "@/lib/ticket-data";
 import { getTicketTemplates, type PrintableTicketKind } from "@/lib/ticket-templates";
 import { generateFamilyPdf, generateParkingPdf, generateTicketPdf, generateTicketPdfFromArtwork, generateVendorPdf } from "@/lib/ticket-pdf";
-import { CHOKI_PRINT_ASSIGNMENTS, chokiAssignmentMatches, hasCompleteChokiPrintMapping, type ChokiPrintAssignment } from "@/lib/choki-print-config";
+import { CHOKI_PRINT_ASSIGNMENTS, chokiAssignmentMatches, findChokiPrintAssignment, hasCompleteChokiPrintMapping, isExplicitlyUnassignedChokiId, type ChokiPrintAssignment } from "@/lib/choki-print-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,43 +30,48 @@ function zipDownload(zip: JSZip, filename: string, generated: number, unassigned
 async function chokiAssignmentFor(record: NonNullable<Awaited<ReturnType<typeof getTicketRecord>>>) {
   const records = await getTicketRecordsForCategory("choki_dhani");
   if (!hasCompleteChokiPrintMapping(records)) return undefined;
-  const matches = CHOKI_PRINT_ASSIGNMENTS.filter((assignment) => chokiAssignmentMatches(assignment, record));
-  if (matches.length !== 1 || matches[0].printFormat !== chokiPrintFormatForId(record.regNum)) return undefined;
-  return matches[0];
+  const assignment = findChokiPrintAssignment(record);
+  if (!assignment || assignment.printFormat !== chokiPrintFormatForId(record.regNum) || isExplicitlyUnassignedChokiId(record.regNum)) return undefined;
+  return assignment;
 }
 
-function chokiGroups(records: NonNullable<Awaited<ReturnType<typeof getTicketRecordsForCategory>>>) {
-  if (!hasCompleteChokiPrintMapping(records)) throw new Error("Choki Dhani universal print assignments do not cover every source ID.");
+function chokiGroups(records: NonNullable<Awaited<ReturnType<typeof getTicketRecordsForCategory>>>, date: string) {
+  if (!hasCompleteChokiPrintMapping(records)) throw new Error("Choki Dhani print assignments do not match the supplied ticket ranges.");
   const groups = CHOKI_PRINT_ASSIGNMENTS.map((assignment) => ({ assignment, records: [] as typeof records }));
   for (const record of records) {
     const matchingGroups = groups.filter(({ assignment }) => chokiAssignmentMatches(assignment, record));
+    if (matchingGroups.length === 0 && isExplicitlyUnassignedChokiId(record.regNum)) continue;
     if (matchingGroups.length !== 1 || matchingGroups[0].assignment.printFormat !== record.printFormat) {
       throw new Error(`Choki print configuration must match each ID exactly once and preserve its ${record.printFormat ?? "source"} format (${record.regNum}).`);
     }
+    if (matchingGroups[0].assignment.eventDate && matchingGroups[0].assignment.eventDate !== date) continue;
     matchingGroups[0].records.push(record);
   }
-  const assignedCount = groups.reduce((total, group) => total + group.records.length, 0);
-  if (assignedCount !== records.length) throw new Error("Choki print configuration does not cover every source ID.");
-  const merged = new Map<string, { assignments: ChokiPrintAssignment[]; records: typeof records; printFormat: ChokiPrintAssignment["printFormat"] }>();
-  for (const group of groups.filter((entry) => entry.records.length)) {
-    const key = `${group.assignment.pdfFile}|${group.assignment.printFormat}|${group.assignment.qrSize}|${JSON.stringify(group.assignment.panel)}`;
-    const current = merged.get(key) ?? { assignments: [], records: [] as typeof records, printFormat: group.assignment.printFormat };
-    current.assignments.push(group.assignment);
-    current.records.push(...group.records);
-    merged.set(key, current);
-  }
-  return Array.from(merged.values());
+  return groups.filter((entry) => entry.records.length).map((entry) => ({
+    assignment: entry.assignment,
+    assignments: [entry.assignment],
+    records: entry.records.map((record) => ({
+      ...record,
+      regNum: record.regNum.toUpperCase(),
+      name: entry.assignment.commonName ?? record.name,
+    })),
+    printFormat: entry.assignment.printFormat,
+  }));
 }
 
-function chokiFileLabel(group: { assignments: ChokiPrintAssignment[]; printFormat: ChokiPrintAssignment["printFormat"] }) {
-  const isHalf = group.assignments.some((assignment) => /half/i.test(assignment.pdfFile));
-  const label = group.printFormat === "name_qr" ? "universal-name-qr" : isHalf ? "universal-half-qr-only" : "universal-qr-only";
-  return `choki-dhani/universal/${label}.pdf`;
+function chokiFileLabel(group: { assignment: ChokiPrintAssignment; printFormat: ChokiPrintAssignment["printFormat"] }, date: string) {
+  const { assignment } = group;
+  const scope = assignment.eventDate ? date : "any-one-day";
+  const range = chokiIdRange(assignment);
+  const name = assignment.commonName ? `__${assignment.commonName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}` : "";
+  const sitting = assignment.mealSitting.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `choki-dhani/${date}/${group.printFormat === "qr_only" ? "qr-only" : "name-and-qr"}/${scope}/${range}${name}__${sitting}.pdf`;
 }
 
 function chokiIdRange(assignment: ChokiPrintAssignment) {
-  const padded = /^(?:CDE|SGARG)$/i.test(assignment.idPrefix);
-  const digits = (value: number) => padded ? String(value).padStart(4, "0") : String(value);
+  const digits = (value: number) => assignment.idPrefix.endsWith("-")
+    ? String(value)
+    : String(value).padStart(/^(?:CDE|SGARG)$/i.test(assignment.idPrefix) ? 4 : 3, "0");
   return `${assignment.idPrefix}${digits(assignment.firstNumber)}-${assignment.idPrefix}${digits(assignment.lastNumber)}`;
 }
 
@@ -90,10 +95,16 @@ export async function GET(req: NextRequest) {
     if (!record) return NextResponse.json({ error: "Invalid QR Code" }, { status: 404 });
     if (record.category === "choki_dhani") {
       const assignment = await chokiAssignmentFor(record);
-      if (!assignment) return NextResponse.json({ error: "This Choki ID does not match a validated universal ticket template." }, { status: 409 });
-      const pdf = await generateTicketPdfFromArtwork([record], assignment.pdfFile, assignment.panel, {
+      if (!assignment) return NextResponse.json({ error: "This Choki ID does not match a validated print range." }, { status: 409 });
+      const printableRecord = {
+        ...record,
+        regNum: record.regNum.toUpperCase(),
+        name: assignment.commonName ?? record.name,
+      };
+      const pdf = await generateTicketPdfFromArtwork([printableRecord], assignment.pdfFile, assignment.panel, {
         qrSize: assignment.qrSize,
         includeName: assignment.printFormat === "name_qr",
+        nameFontSize: assignment.nameFontSize,
       });
       return new NextResponse(Buffer.from(pdf), {
         headers: {
@@ -222,36 +233,47 @@ export async function POST(req: NextRequest) {
     }
     if (category === "choki_dhani") {
       try {
+        const day = Number(payload.day);
+        const date = dateForDay(day);
+        if (!date) return NextResponse.json({ error: "Choose one of the eight event dates." }, { status: 400 });
         const records = await getTicketRecordsForCategory("choki_dhani");
-        const groups = chokiGroups(records);
+        const groups = chokiGroups(records, date);
         const zip = new JSZip();
-        const files: Array<{ file: string; count: number; printFormat: string; idRanges?: string[] }> = [];
+        const files: Array<{ file: string; count: number; printFormat: string; sourceArtwork: string; range: string; mealSitting: string; commonName?: string }> = [];
         for (const group of groups) {
-          const assignment = group.assignments[0];
-          const filename = chokiFileLabel(group);
+          const assignment = group.assignment;
+          const filename = chokiFileLabel(group, date);
           const pdf = await generateTicketPdfFromArtwork(group.records, assignment.pdfFile, assignment.panel, {
             qrSize: assignment.qrSize,
             includeName: group.printFormat === "name_qr",
+            nameFontSize: assignment.nameFontSize,
           });
           zip.file(filename, pdf, { compression: "STORE" });
           files.push({
             file: filename,
             count: group.records.length,
             printFormat: group.printFormat,
-            idRanges: group.assignments.map(chokiIdRange),
+            sourceArtwork: assignment.pdfFile,
+            range: chokiIdRange(assignment),
+            mealSitting: assignment.mealSitting,
+            commonName: assignment.commonName,
           });
         }
+        const unassignedSourceIds = records.filter((record) => !findChokiPrintAssignment(record)).map((record) => record.regNum);
         const report = {
           category,
+          date,
           generated: files.reduce((sum, file) => sum + file.count, 0),
-          qrOnly: records.filter((record) => record.printFormat === "qr_only").length,
-          nameQr: records.filter((record) => record.printFormat === "name_qr").length,
-          dateOrMealSittingAssigned: false,
-          datedTemplatesUsed: false,
+          qrOnly: groups.filter((group) => group.printFormat === "qr_only").reduce((sum, group) => sum + group.records.length, 0),
+          nameQr: groups.filter((group) => group.printFormat === "name_qr").reduce((sum, group) => sum + group.records.length, 0),
+          dateOrMealSittingAssigned: true,
+          datedTemplatesUsed: groups.some((group) => group.assignment.eventDate === date),
+          unassignedCount: unassignedSourceIds.length,
+          unassignedSourceIds,
           files,
         };
-        zip.file("choki-dhani/generation-report.json", JSON.stringify(report, null, 2));
-        return zipDownload(zip, "rajasthani-mela-choki-dhani.zip", report.generated);
+        zip.file(`choki-dhani/${date}/generation-report.json`, JSON.stringify(report, null, 2));
+        return zipDownload(zip, `rajasthani-mela-choki-dhani-${date}.zip`, report.generated, report.unassignedCount);
       } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "Choki Dhani print configuration is invalid." }, { status: 409 });
       }

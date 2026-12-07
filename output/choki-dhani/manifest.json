@@ -1,0 +1,1836 @@
+{
+  "assignmentValidation": {
+    "assigned": 7821,
+    "unique": 7821,
+    "noDuplicates": true
+  },
+  "processedTicketCount": 7821,
+  "processedPageCount": 7821,
+  "skippedTicketCount": 0,
+  "knownUnassignedIds": [
+    "CDE1151",
+    "CDE1152"
+  ],
+  "sourceIntegrity": [
+    {
+      "source": "Choki Dhani guest valid for any one day 7.30 (1).pdf",
+      "sha256": "c465b387f6a4f519e5e1ad612acd52b1a2821c76a7ad932844fdc475b0a7a1b9",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani guest valid for any one day 9.45 (1).pdf",
+      "sha256": "acaa913e57603177f9ca396c4fc8290716d5ebd6379f68fa5ab376ca609732cc",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani guest valid for any one day 7.30 (2).pdf",
+      "sha256": "c465b387f6a4f519e5e1ad612acd52b1a2821c76a7ad932844fdc475b0a7a1b9",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani guest valid for any one day 9.45 (2).pdf",
+      "sha256": "acaa913e57603177f9ca396c4fc8290716d5ebd6379f68fa5ab376ca609732cc",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid for 24th 7.30 (1).pdf",
+      "sha256": "ccbb4f7373c5e53a2528224d984af9f06328e90bc06bb1b6c37f875fee196af2",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid for 24th 9.45.pdf",
+      "sha256": "3b59ca34030019671fe83342e6b3d181fd30b24fe0fcd4e101b5f193f474405b",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani guest valid for 24th 7.30.pdf",
+      "sha256": "6f4655a810dd36abb98ef5d86b51da0f6116f933a897c690296d789173d324d6",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani  guest  valid for 24th 9.45.pdf",
+      "sha256": "34287a9dd4d754463f97a60f864145f02560826997358649622b2cfc307e7c45",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid for 25th 7.30 (1).pdf",
+      "sha256": "50fa5cb54d946d32856d45b3577db370c34c669687f3f09171fe8946b423f160",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid for 25th 9.45 (1).pdf",
+      "sha256": "ad52d2d1a5f5878a23d448a5c249508cfd18639698261d3ae918cd49c873e671",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani guest valid for 26th 7.30 (1).pdf",
+      "sha256": "43804af9b93f47cb34aa20e12ba5e1450f3e34fd142778d33808307fb9576acf",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani guest valid for 26th 9.45 (1).pdf",
+      "sha256": "eab009b0b930fdaf3312a54b64363eee1ecf184e0864c958e8d7ab9b86564b6d",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid for 31st 7.30 (1).pdf",
+      "sha256": "12dcdd82abde48f48df7e796e63f5780b571d785dfcf8fbaf4ba42bfe3c8e99b",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid for 31st 9.45 (1).pdf",
+      "sha256": "09160b393cbf446637973ba648aa051c22f671f4660c49ca545208879ac490b8",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani counter members guest (1).pdf",
+      "sha256": "8f3ddd654899fad2351cc319f65e4aaab769aeca15088304c1b9cd03ae7be149",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani counter members guest half (1).pdf",
+      "sha256": "8e37cc7d9754670c2a429d487989face47774ee76e187326ad45c80b240fb571",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "sha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "sha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9",
+      "unchanged": true
+    }
+  ],
+  "batches": [
+    {
+      "status": "processed",
+      "source": "Choki Dhani guest valid for any one day 7.30 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE0001-CDE0500",
+      "tickets": 500,
+      "pages": 500,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE0001-CDE0500__guest-any-one-day-7.30-batch-1__qr-only.pdf",
+      "outputBytes": 15847934,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 218.5315728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 910.54822,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE0001",
+          "decoded": "CDE0001",
+          "decoderWarning": null
+        },
+        {
+          "page": 309,
+          "expected": "CDE0309",
+          "decoded": "CDE0309",
+          "decoderWarning": null
+        },
+        {
+          "page": 500,
+          "expected": "CDE0500",
+          "decoded": "CDE0500",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "c465b387f6a4f519e5e1ad612acd52b1a2821c76a7ad932844fdc475b0a7a1b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani guest valid for any one day 9.45 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE0501-CDE1000",
+      "tickets": 500,
+      "pages": 500,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE0501-CDE1000__guest-any-one-day-9.45-batch-1__qr-only.pdf",
+      "outputBytes": 15848026,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE0501",
+          "decoded": "CDE0501",
+          "decoderWarning": null
+        },
+        {
+          "page": 309,
+          "expected": "CDE0809",
+          "decoded": "CDE0809",
+          "decoderWarning": null
+        },
+        {
+          "page": 500,
+          "expected": "CDE1000",
+          "decoded": "CDE1000",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "acaa913e57603177f9ca396c4fc8290716d5ebd6379f68fa5ab376ca609732cc"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani guest valid for any one day 7.30 (2).pdf",
+      "mode": "qr-only",
+      "range": "CDE1001-CDE1150",
+      "tickets": 150,
+      "pages": 150,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE1001-CDE1150__guest-any-one-day-7.30-batch-2__qr-only.pdf",
+      "outputBytes": 10940440,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 218.5315728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 910.54822,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE1001",
+          "decoded": "CDE1001",
+          "decoderWarning": null
+        },
+        {
+          "page": 93,
+          "expected": "CDE1093",
+          "decoded": "CDE1093",
+          "decoderWarning": null
+        },
+        {
+          "page": 150,
+          "expected": "CDE1150",
+          "decoded": "CDE1150",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "c465b387f6a4f519e5e1ad612acd52b1a2821c76a7ad932844fdc475b0a7a1b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani guest valid for any one day 9.45 (2).pdf",
+      "mode": "qr-only",
+      "range": "CDE1153-CDE1300",
+      "tickets": 148,
+      "pages": 148,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE1153-CDE1300__guest-any-one-day-9.45-batch-2__qr-only.pdf",
+      "outputBytes": 10912157,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE1153",
+          "decoded": "CDE1153",
+          "decoderWarning": null
+        },
+        {
+          "page": 91,
+          "expected": "CDE1243",
+          "decoded": "CDE1243",
+          "decoderWarning": null
+        },
+        {
+          "page": 148,
+          "expected": "CDE1300",
+          "decoded": "CDE1300",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "acaa913e57603177f9ca396c4fc8290716d5ebd6379f68fa5ab376ca609732cc"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid for 24th 7.30 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE1301-CDE1450",
+      "tickets": 150,
+      "pages": 150,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE1301-CDE1450__member-24th-7.30__qr-only.pdf",
+      "outputBytes": 11033869,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE1301",
+          "decoded": "CDE1301",
+          "decoderWarning": null
+        },
+        {
+          "page": 93,
+          "expected": "CDE1393",
+          "decoded": "CDE1393",
+          "decoderWarning": null
+        },
+        {
+          "page": 150,
+          "expected": "CDE1450",
+          "decoded": "CDE1450",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "ccbb4f7373c5e53a2528224d984af9f06328e90bc06bb1b6c37f875fee196af2"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid for 24th 9.45.pdf",
+      "mode": "qr-only",
+      "range": "CDE1451-CDE1600",
+      "tickets": 150,
+      "pages": 150,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE1451-CDE1600__member-24th-9.45__qr-only.pdf",
+      "outputBytes": 10939935,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE1451",
+          "decoded": "CDE1451",
+          "decoderWarning": null
+        },
+        {
+          "page": 93,
+          "expected": "CDE1543",
+          "decoded": "CDE1543",
+          "decoderWarning": null
+        },
+        {
+          "page": 150,
+          "expected": "CDE1600",
+          "decoded": "CDE1600",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "3b59ca34030019671fe83342e6b3d181fd30b24fe0fcd4e101b5f193f474405b"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani guest valid for 24th 7.30.pdf",
+      "mode": "qr-only",
+      "range": "CDE1601-CDE1900",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE1601-CDE1900__guest-24th-7.30__qr-only.pdf",
+      "outputBytes": 13042824,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE1601",
+          "decoded": "CDE1601",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE1785",
+          "decoded": "CDE1785",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE1900",
+          "decoded": "CDE1900",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "6f4655a810dd36abb98ef5d86b51da0f6116f933a897c690296d789173d324d6"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani  guest  valid for 24th 9.45.pdf",
+      "mode": "qr-only",
+      "range": "CDE1901-CDE2200",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE1901-CDE2200__guest-24th-9.45__qr-only.pdf",
+      "outputBytes": 13049942,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE1901",
+          "decoded": "CDE1901",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE2085",
+          "decoded": "CDE2085",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE2200",
+          "decoded": "CDE2200",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "34287a9dd4d754463f97a60f864145f02560826997358649622b2cfc307e7c45"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid for 25th 7.30 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE2201-CDE2500",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE2201-CDE2500__member-25th-7.30__qr-only.pdf",
+      "outputBytes": 13053467,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE2201",
+          "decoded": "CDE2201",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE2385",
+          "decoded": "CDE2385",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE2500",
+          "decoded": "CDE2500",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "50fa5cb54d946d32856d45b3577db370c34c669687f3f09171fe8946b423f160"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid for 25th 9.45 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE2501-CDE2800",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE2501-CDE2800__member-25th-9.45__qr-only.pdf",
+      "outputBytes": 13049700,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE2501",
+          "decoded": "CDE2501",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE2685",
+          "decoded": "CDE2685",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE2800",
+          "decoded": "CDE2800",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "ad52d2d1a5f5878a23d448a5c249508cfd18639698261d3ae918cd49c873e671"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani guest valid for 26th 7.30 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE2801-CDE3100",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE2801-CDE3100__guest-26th-7.30__qr-only.pdf",
+      "outputBytes": 13054242,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE2801",
+          "decoded": "CDE2801",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE2985",
+          "decoded": "CDE2985",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE3100",
+          "decoded": "CDE3100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "43804af9b93f47cb34aa20e12ba5e1450f3e34fd142778d33808307fb9576acf"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani guest valid for 26th 9.45 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE3101-CDE3400",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE3101-CDE3400__guest-26th-9.45__qr-only.pdf",
+      "outputBytes": 13055250,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE3101",
+          "decoded": "CDE3101",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE3285",
+          "decoded": "CDE3285",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE3400",
+          "decoded": "CDE3400",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "eab009b0b930fdaf3312a54b64363eee1ecf184e0864c958e8d7ab9b86564b6d"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid for 31st 7.30 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE3401-CDE3700",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE3401-CDE3700__member-31st-7.30__qr-only.pdf",
+      "outputBytes": 13056014,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE3401",
+          "decoded": "CDE3401",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE3585",
+          "decoded": "CDE3585",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE3700",
+          "decoded": "CDE3700",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "12dcdd82abde48f48df7e796e63f5780b571d785dfcf8fbaf4ba42bfe3c8e99b"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid for 31st 9.45 (1).pdf",
+      "mode": "qr-only",
+      "range": "CDE3701-CDE4000",
+      "tickets": 300,
+      "pages": 300,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDE3701-CDE4000__member-31st-9.45__qr-only.pdf",
+      "outputBytes": 13052561,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDE3701",
+          "decoded": "CDE3701",
+          "decoderWarning": null
+        },
+        {
+          "page": 185,
+          "expected": "CDE3885",
+          "decoded": "CDE3885",
+          "decoderWarning": null
+        },
+        {
+          "page": 300,
+          "expected": "CDE4000",
+          "decoded": "CDE4000",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "09160b393cbf446637973ba648aa051c22f671f4660c49ca545208879ac490b8"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani counter members guest (1).pdf",
+      "mode": "qr-only",
+      "range": "CDCF-1-CDCF-2000",
+      "tickets": 2000,
+      "pages": 2000,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDCF-1-CDCF-2000__counter-members-guest__qr-only.pdf",
+      "outputBytes": 33039963,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDCF-1",
+          "decoded": "CDCF-1",
+          "decoderWarning": null
+        },
+        {
+          "page": 1236,
+          "expected": "CDCF-1236",
+          "decoded": "CDCF-1236",
+          "decoderWarning": null
+        },
+        {
+          "page": 2000,
+          "expected": "CDCF-2000",
+          "decoded": "CDCF-2000",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "8f3ddd654899fad2351cc319f65e4aaab769aeca15088304c1b9cd03ae7be149"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani counter members guest half (1).pdf",
+      "mode": "qr-only",
+      "range": "CDCH-1-CDCH-400",
+      "tickets": 400,
+      "pages": 400,
+      "name": null,
+      "nameFontSizePt": null,
+      "output": "output\\choki-dhani\\qr-only\\CDCH-1-CDCH-400__counter-members-guest-half__qr-only.pdf",
+      "outputBytes": 13698567,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 216.292896,
+        "y": 333.87610240000026,
+        "w": 336.9676752,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 901.2204,
+          "y": 2450.3635,
+          "w": 1404.03198,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 190,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "CDCH-1",
+          "decoded": "CDCH-1",
+          "decoderWarning": null
+        },
+        {
+          "page": 247,
+          "expected": "CDCH-247",
+          "decoded": "CDCH-247",
+          "decoderWarning": null
+        },
+        {
+          "page": 400,
+          "expected": "CDCH-400",
+          "decoded": "CDCH-400",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "8e37cc7d9754670c2a429d487989face47774ee76e187326ad45c80b240fb571"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "IKD028-IKD050",
+      "tickets": 23,
+      "pages": 23,
+      "name": "Indra Kumar",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\IKD028-IKD050__indra-kumar__name-and-qr.pdf",
+      "outputBytes": 5303016,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "IKD028",
+          "decoded": "IKD028",
+          "decoderWarning": null
+        },
+        {
+          "page": 14,
+          "expected": "IKD041",
+          "decoded": "IKD041",
+          "decoderWarning": null
+        },
+        {
+          "page": 23,
+          "expected": "IKD050",
+          "decoded": "IKD050",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "SD001-SD050",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Sandeep Didwania",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\SD001-SD050__sandeep-didwania__name-and-qr.pdf",
+      "outputBytes": 5681482,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "SD001",
+          "decoded": "SD001",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "SD031",
+          "decoded": "SD031",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "SD050",
+          "decoded": "SD050",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "MJ001-MJ050",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Manoj Jain",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\MJ001-MJ050__manoj-jain__name-and-qr.pdf",
+      "outputBytes": 5681504,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "MJ001",
+          "decoded": "MJ001",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "MJ031",
+          "decoded": "MJ031",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "MJ050",
+          "decoded": "MJ050",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "MB001-MB050",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Manmohan Bagri",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\MB001-MB050__manmohan-bagri__name-and-qr.pdf",
+      "outputBytes": 5681205,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "MB001",
+          "decoded": "MB001",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "MB031",
+          "decoded": "MB031",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "MB050",
+          "decoded": "MB050",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "BB001-BB050",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Brijmohan Beriwal",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\BB001-BB050__brijmohan-beriwal__name-and-qr.pdf",
+      "outputBytes": 5682204,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "BB001",
+          "decoded": "BB001",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "BB031",
+          "decoded": "BB031",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "BB050",
+          "decoded": "BB050",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "KS001-KS050",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Keshav Somani",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\KS001-KS050__keshav-somani__name-and-qr.pdf",
+      "outputBytes": 5683701,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "KS001",
+          "decoded": "KS001",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "KS031",
+          "decoded": "KS031",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "KS050",
+          "decoded": "KS050",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "SGARG0501-SGARG1000",
+      "tickets": 500,
+      "pages": 500,
+      "name": "Sandeep Garg",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\SGARG0501-SGARG1000__sandeep-garg__name-and-qr.pdf",
+      "outputBytes": 15949338,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "SGARG0501",
+          "decoded": "SGARG0501",
+          "decoderWarning": null
+        },
+        {
+          "page": 309,
+          "expected": "SGARG0809",
+          "decoded": "SGARG0809",
+          "decoderWarning": null
+        },
+        {
+          "page": 500,
+          "expected": "SGARG1000",
+          "decoded": "SGARG1000",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "MGR051-MGR100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Madan Gopal Rathi",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\MGR051-MGR100__madan-gopal-rathi__name-and-qr.pdf",
+      "outputBytes": 9549382,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "MGR051",
+          "decoded": "MGR051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "MGR081",
+          "decoded": "MGR081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "MGR100",
+          "decoded": "MGR100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "KK051-KK100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Kamlesh Kejriwal",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\KK051-KK100__kamlesh-kejriwal__name-and-qr.pdf",
+      "outputBytes": 9542751,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "KK051",
+          "decoded": "KK051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "KK081",
+          "decoded": "KK081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "KK100",
+          "decoded": "KK100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "RK051-RK100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Rajkumar Mundhra",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\RK051-RK100__rajkumar-mundhra__name-and-qr.pdf",
+      "outputBytes": 9542358,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "RK051",
+          "decoded": "RK051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "RK081",
+          "decoded": "RK081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "RK100",
+          "decoded": "RK100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "PRJ051-PRJ100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Prem Ratan Jhanwar",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\PRJ051-PRJ100__prem-ratan-jhanwar__name-and-qr.pdf",
+      "outputBytes": 9549880,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "PRJ051",
+          "decoded": "PRJ051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "PRJ081",
+          "decoded": "PRJ081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "PRJ100",
+          "decoded": "PRJ100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "KKS051-KKS100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Kishor Kumar Sharma",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\KKS051-KKS100__kishor-kumar-sharma__name-and-qr.pdf",
+      "outputBytes": 9446198,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "KKS051",
+          "decoded": "KKS051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "KKS081",
+          "decoded": "KKS081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "KKS100",
+          "decoded": "KKS100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "MKA051-MKA100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Mahendra Kumar Agarwal (CL)",
+      "nameFontSizePt": 21.461133100185148,
+      "output": "output\\choki-dhani\\name-and-qr\\MKA051-MKA100__mahendra-kumar-agarwal-cl__name-and-qr.pdf",
+      "outputBytes": 9553009,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "MKA051",
+          "decoded": "MKA051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "MKA081",
+          "decoded": "MKA081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "MKA100",
+          "decoded": "MKA100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "PB051-PB100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Pawan Bhuwania",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\PB051-PB100__pawan-bhuwania__name-and-qr.pdf",
+      "outputBytes": 9541696,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "PB051",
+          "decoded": "PB051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "PB081",
+          "decoded": "PB081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "PB100",
+          "decoded": "PB100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "IKD051-IKD100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Indra Kumar Daga",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\IKD051-IKD100__indra-kumar-daga__name-and-qr.pdf",
+      "outputBytes": 9547591,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "IKD051",
+          "decoded": "IKD051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "IKD081",
+          "decoded": "IKD081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "IKD100",
+          "decoded": "IKD100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "SD051-SD100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Sandeep Didwania",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\SD051-SD100__sandeep-didwania__name-and-qr.pdf",
+      "outputBytes": 9541166,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "SD051",
+          "decoded": "SD051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "SD081",
+          "decoded": "SD081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "SD100",
+          "decoded": "SD100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "MJ051-MJ100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Manoj Jain",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\MJ051-MJ100__manoj-jain__name-and-qr.pdf",
+      "outputBytes": 9541445,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "MJ051",
+          "decoded": "MJ051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "MJ081",
+          "decoded": "MJ081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "MJ100",
+          "decoded": "MJ100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "MB051-MB100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Manmohan Bagri",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\MB051-MB100__manmohan-bagri__name-and-qr.pdf",
+      "outputBytes": 9542870,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "MB051",
+          "decoded": "MB051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "MB081",
+          "decoded": "MB081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "MB100",
+          "decoded": "MB100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "BB051-BB100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Brijmohan Beriwal",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\BB051-BB100__brijmohan-beriwal__name-and-qr.pdf",
+      "outputBytes": 9543800,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "BB051",
+          "decoded": "BB051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "BB081",
+          "decoded": "BB081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "BB100",
+          "decoded": "BB100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    },
+    {
+      "status": "processed",
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "mode": "name-and-qr",
+      "range": "KS051-KS100",
+      "tickets": 50,
+      "pages": 50,
+      "name": "Keshav Somani",
+      "nameFontSizePt": 22,
+      "output": "output\\choki-dhani\\name-and-qr\\KS051-KS100__keshav-somani__name-and-qr.pdf",
+      "outputBytes": 9543882,
+      "width": 768,
+      "height": 1151.9999440000001,
+      "qrBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016,
+        "sourceRect": {
+          "x": 907.42322,
+          "y": 2450.3635,
+          "w": 1404.0321,
+          "h": 958.48584
+        }
+      },
+      "qrSizePt": 165,
+      "scanned": [
+        {
+          "page": 1,
+          "expected": "KS051",
+          "decoded": "KS051",
+          "decoderWarning": null
+        },
+        {
+          "page": 31,
+          "expected": "KS081",
+          "decoded": "KS081",
+          "decoderWarning": null
+        },
+        {
+          "page": 50,
+          "expected": "KS100",
+          "decoded": "KS100",
+          "decoderWarning": null
+        }
+      ],
+      "sourceSha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9"
+    }
+  ]
+}

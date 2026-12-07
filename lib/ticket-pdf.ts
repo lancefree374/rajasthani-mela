@@ -73,7 +73,7 @@ export async function generateTicketPdfFromArtwork(
   records: TicketRecord[],
   artworkFile: string,
   panel: QrPanel,
-  options: { qrSize?: number; includeName?: boolean } = {},
+  options: { qrSize?: number; includeName?: boolean; nameFontSize?: number } = {},
 ): Promise<Uint8Array> {
   if (!records.length) throw new Error("There are no QR IDs assigned to this ticket template.");
   const templateBytes = await fs.readFile(path.join(process.cwd(), "public", artworkFile));
@@ -106,7 +106,7 @@ export async function generateTicketPdfFromArtwork(
       page.drawPage(background, { x: 0, y: 0, width: pageWidth, height: pageHeight });
       if (font && includeName) {
         const maxWidth = panel.width * 0.9;
-        let fontSize = 15;
+        let fontSize = options.nameFontSize ?? 15;
         while (font.widthOfTextAtSize(record.name, fontSize) > maxWidth && fontSize > 7) fontSize -= 0.5;
         if (font.widthOfTextAtSize(record.name, fontSize) > maxWidth) {
           throw new Error(`Attendee name is too long to print on the ticket: ${record.regNum}.`);
