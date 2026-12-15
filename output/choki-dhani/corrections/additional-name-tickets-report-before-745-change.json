@@ -1,0 +1,701 @@
+{
+  "generated": 900,
+  "corrected": 23,
+  "missingGenerated": 877,
+  "skippedAlreadyCorrect": 0,
+  "duplicateIdsAmongNewTickets": 0,
+  "existingIncorrectOverlap": [
+    {
+      "id": "IKD028",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD029",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD030",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD031",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD032",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD033",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD034",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD035",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD036",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD037",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD038",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD039",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD040",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD041",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD042",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD043",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD044",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD045",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD046",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD047",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD048",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD049",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    },
+    {
+      "id": "IKD050",
+      "oldName": "Indra Kumar",
+      "newName": "Indra Kumar Daga",
+      "previousRange": "IKD028-IKD050"
+    }
+  ],
+  "archivedPreviousIncorrectPdfs": [
+    {
+      "from": "output\\choki-dhani\\name-and-qr\\IKD028-IKD050__indra-kumar__name-and-qr.pdf",
+      "to": "output\\choki-dhani\\superseded\\IKD028-IKD050__wrong-name-Indra-Kumar__superseded.pdf",
+      "sha256": "556d80f3a7585484782511d49801ceb9c3235c6985c592e4ee27418c21c1e3a9",
+      "preservedBytes": true
+    },
+    {
+      "from": "output\\choki-dhani\\samples\\sample_name_qr_IKD028_Indra-Kumar.pdf",
+      "to": "output\\choki-dhani\\superseded\\previews\\sample_name_qr_IKD028__wrong-name-Indra-Kumar__superseded.pdf",
+      "sha256": "d70f339a909885ac0ec32c14b1d680ac7c9ed0cd112fbc0d23f6ba0a56d61bab",
+      "preservedBytes": true
+    },
+    {
+      "from": "output\\choki-dhani\\app-preview\\IKD028-day-card.pdf",
+      "to": "output\\choki-dhani\\superseded\\previews\\IKD028-day-card__wrong-name-Indra-Kumar__superseded.pdf",
+      "sha256": "c0d55d1a4f3797aa995de64353dfe3164e79248ed47a35b7ecbfdc2a160d9b79",
+      "preservedBytes": true
+    }
+  ],
+  "ranges": [
+    {
+      "range": "IKD001-IKD050",
+      "name": "Indra Kumar Daga",
+      "sourceArtwork": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "IKD001",
+          "decoded": "IKD001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "IKD031",
+          "decoded": "IKD031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "IKD050",
+          "decoded": "IKD050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\IKD001-IKD050__indra-kumar-daga__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "76d45663cec2f7de398b653243849ee44b5dc985bd04431a956113d4d3c61059",
+      "outputBytes": 5284888
+    },
+    {
+      "range": "KK001-KK050",
+      "name": "Kamlesh Kejriwal",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "KK001",
+          "decoded": "KK001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "KK031",
+          "decoded": "KK031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "KK050",
+          "decoded": "KK050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\KK001-KK050__kamlesh-kejriwal__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "8fb888a23897a9702e3acfeeef02f3bd55e97526e3ed9f660e9eee30271ee79b",
+      "outputBytes": 9138720
+    },
+    {
+      "range": "KKS001-KKS050",
+      "name": "Kishor Kumar Sharma",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "KKS001",
+          "decoded": "KKS001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "KKS031",
+          "decoded": "KKS031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "KKS050",
+          "decoded": "KKS050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\KKS001-KKS050__kishor-kumar-sharma__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "e5cb24a9cee7d647e86ef94bd2270964a8095f112f4cd71271407e0780213803",
+      "outputBytes": 9144441
+    },
+    {
+      "range": "MGR001-MGR050",
+      "name": "Madan Gopal Rathi",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "MGR001",
+          "decoded": "MGR001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "MGR031",
+          "decoded": "MGR031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "MGR050",
+          "decoded": "MGR050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\MGR001-MGR050__madan-gopal-rathi__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "92d0bee72df3c76a5b0547bd7a1fc826cea8bac086dabbf2d46e13afc734c6df",
+      "outputBytes": 9144803
+    },
+    {
+      "range": "MKA001-MKA050",
+      "name": "Mahendra Kumar Agarwal (CL)",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 21.461133100185148,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "MKA001",
+          "decoded": "MKA001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "MKA031",
+          "decoded": "MKA031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "MKA050",
+          "decoded": "MKA050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        47,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\MKA001-MKA050__mahendra-kumar-agarwal-cl__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "cf95ebf631cc2cfc398d7fcd4bde56e2e09e70d0610b6d1d27503597363a49b3",
+      "outputBytes": 9148100
+    },
+    {
+      "range": "PB001-PB050",
+      "name": "Pawan Bhuwania",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "PB001",
+          "decoded": "PB001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "PB031",
+          "decoded": "PB031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "PB050",
+          "decoded": "PB050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        49,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\PB001-PB050__pawan-bhuwania__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "9575c29b5edf25ecd12f38ad2bdf7d903a762450e052a8166f4ee33dc5981542",
+      "outputBytes": 9143778
+    },
+    {
+      "range": "PRJ001-PRJ050",
+      "name": "Prem Ratan Jhanwar",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "PRJ001",
+          "decoded": "PRJ001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "PRJ031",
+          "decoded": "PRJ031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "PRJ050",
+          "decoded": "PRJ050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        49,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\PRJ001-PRJ050__prem-ratan-jhanwar__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "8438575e01eb090324432b404ea3a97f7d07395fc6e5de7001bac74fb96deddf",
+      "outputBytes": 9140393
+    },
+    {
+      "range": "RK001-RK050",
+      "name": "Rajkumar Mundhra",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 50,
+      "pageCount": 50,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "RK001",
+          "decoded": "RK001",
+          "maskPattern": 0
+        },
+        {
+          "page": 31,
+          "expected": "RK031",
+          "decoded": "RK031",
+          "maskPattern": 0
+        },
+        {
+          "page": 50,
+          "expected": "RK050",
+          "decoded": "RK050",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\RK001-RK050__rajkumar-mundhra__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "dc65b3d081e31d9f837a6ccafae5f8714ed1c8e45477272969cf967b00db787c",
+      "outputBytes": 9140868
+    },
+    {
+      "range": "SGARG0001-SGARG0500",
+      "name": "Sandeep Garg",
+      "sourceArtwork": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "ticketCount": 500,
+      "pageCount": 500,
+      "pageSize": {
+        "width": 768,
+        "height": 1151.9999440000001
+      },
+      "qrSizePt": 165,
+      "nameFontSizePt": 22,
+      "whiteBox": {
+        "x": 217.7815728,
+        "y": 333.87610240000026,
+        "w": 336.96770399999997,
+        "h": 230.0366016
+      },
+      "everyQrDecoded": true,
+      "everyPageNameVerified": true,
+      "sampledQrChecks": [
+        {
+          "page": 1,
+          "expected": "SGARG0001",
+          "decoded": "SGARG0001",
+          "maskPattern": 0
+        },
+        {
+          "page": 309,
+          "expected": "SGARG0309",
+          "decoded": "SGARG0309",
+          "maskPattern": 0
+        },
+        {
+          "page": 500,
+          "expected": "SGARG0500",
+          "decoded": "SGARG0500",
+          "maskPattern": 0
+        }
+      ],
+      "qrMaskPatternCounts": [
+        490,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "output\\choki-dhani\\name-and-qr\\SGARG0001-SGARG0500__sandeep-garg__name-and-qr.pdf",
+      "existingOutputValidated": true,
+      "sha256": "4ec4275f092c73ce47085f298e11f790f19a2514b67cdacde38d21d80e2917dd",
+      "outputBytes": 11886666
+    }
+  ],
+  "previews": [
+    {
+      "file": "output\\choki-dhani\\corrections\\previews\\sample_IKD001_Indra-Kumar-Daga.pdf",
+      "ticketId": "IKD001",
+      "name": "Indra Kumar Daga",
+      "pageCount": 1
+    },
+    {
+      "file": "output\\choki-dhani\\corrections\\previews\\sample_KK001_Kamlesh-Kejriwal.pdf",
+      "ticketId": "KK001",
+      "name": "Kamlesh Kejriwal",
+      "pageCount": 1
+    }
+  ],
+  "existingCorrectRangesLeftUnchanged": [
+    "KK051-KK100",
+    "KKS051-KKS100",
+    "MGR051-MGR100",
+    "MKA051-MKA100",
+    "PB051-PB100",
+    "PRJ051-PRJ100",
+    "RK051-RK100",
+    "SGARG0501-SGARG1000",
+    "IKD051-IKD100"
+  ],
+  "sourceIntegrity": [
+    {
+      "source": "Choki Dhani member any one day. quant- on the basis of name7.45 (1).pdf",
+      "sha256": "18f87e4920fec7737d4b4eda6a70018044b6096338dc97a8f5dddc7934b78f19",
+      "unchanged": true
+    },
+    {
+      "source": "Choki Dhani member valid any one day basis of name 9.45 (1).pdf",
+      "sha256": "71f09690b31f5788378ef2d0b34835561c4bda22c00a5e84c476ae7ab6f242b9",
+      "unchanged": true
+    }
+  ]
+}
