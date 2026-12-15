@@ -324,24 +324,30 @@ export default function BadgeDashboard() {
     setTicketError("");
     setTicketResult("");
     try {
-      const response = await fetch("/api/tickets/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, day: ticketDay }),
-      });
+      const response = category === "choki_dhani"
+        ? await fetch("/api/tickets/choki-dhani/download", { method: "GET" })
+        : await fetch("/api/tickets/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ category, day: ticketDay }),
+          });
       if (!response.ok) {
         throw new Error(await ticketApiError(response, "Ticket PDF generation failed."));
       }
       assertTicketDownloadType(response, "application/zip");
       const blob = await response.blob();
       const dateLabel = ticketSummary?.eventDates[ticketDay - 1] ?? ticketDay;
-      const filename = category === "parking" || category === "vendor" || category === "family"
+      const filename = category === "choki_dhani"
+        ? "Choki-Dhani-Tickets.zip"
+        : category === "parking" || category === "vendor" || category === "family"
         ? `rajasthani-mela-${category}.zip`
         : `rajasthani-mela-${category}-${dateLabel}.zip`;
       downloadBlob(blob, filename);
-      const count = response.headers.get("X-Generated-Tickets") ?? "0";
+      const count = response.headers.get(category === "choki_dhani" ? "X-Pdf-Count" : "X-Generated-Tickets") ?? "0";
       const unassigned = response.headers.get("X-Unassigned-Tickets") ?? "0";
-      setTicketResult(`${Number(count).toLocaleString()} ${category === "vendor" ? "Vendor QR codes" : category === "family" ? "Family badges" : "tickets"} generated.`);
+      setTicketResult(category === "choki_dhani"
+        ? `${Number(count).toLocaleString()} Choki Dhani PDFs downloaded.`
+        : `${Number(count).toLocaleString()} ${category === "vendor" ? "Vendor QR codes" : category === "family" ? "Family badges" : "tickets"} generated.`);
     } catch (cause) {
       setTicketError(cause instanceof Error ? cause.message : "Ticket PDF generation failed.");
     } finally {
@@ -484,7 +490,7 @@ export default function BadgeDashboard() {
 ) : printableCategory(key, ticketSummary.chokiPrintingReady) ? (
                 <Button size="sm" className="mt-3 w-full gap-2" disabled={ticketBusy} onClick={() => void downloadTicketZip(printableCategory(key, ticketSummary.chokiPrintingReady)!)}>
                   {ticketBusyCategory === key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                    {ticketBusyCategory === key ? "Generating..." : key === "parking" ? "Download Parking PDF ZIP" : key === "vendor" ? "Download Vendor Badge + QR ZIP" : key === "family" ? "Download Family Badge + QR ZIP" : `Download ${key === "choki_dhani" ? "Choki Dhani " : ""}${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
+                    {ticketBusyCategory === key ? "Preparing download..." : key === "parking" ? "Download Parking PDF ZIP" : key === "vendor" ? "Download Vendor Badge + QR ZIP" : key === "family" ? "Download Family Badge + QR ZIP" : key === "choki_dhani" ? "Download Choki Dhani Name + QR ZIP" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
                 </Button>
               ) : (
                   <Button variant="outline" size="sm" className="mt-3 w-full" disabled title="The source IDs do not match the configured universal ticket ranges">Choki template validation needed</Button>
