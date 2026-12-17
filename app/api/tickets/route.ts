@@ -21,7 +21,7 @@ export async function GET() {
       eventDates: EVENT_DATES,
       generationStatus: {
         staffBadges: "ready",
-        guest: "50_source_ids_have_no_dated_template_slot",
+        guest: "50_remaining_ids_printed_with_31st_design_and_included_in_guest_zip",
         choki_dhani: chokiPrintingReady ? "universal_template_ready_no_date_or_sitting_assigned" : "source_or_template_validation_failed",
         counter_sale: "100_source_ids_have_no_dated_template_slot",
         member: "date_ranges_not_encoded_in_rows_and_66_generic_ids_have_no_dated_template_slot",

@@ -12,6 +12,7 @@ import {
 } from "@/lib/ticket-data";
 import {
   getTicketTemplates,
+  qrPanelForDay,
   type PrintableTicketKind,
 } from "@/lib/ticket-templates";
 import {
@@ -311,6 +312,7 @@ export async function POST(req: NextRequest) {
   try {
     const payload = await req.json();
     const category = payload.category as PrintableCategory;
+    const includeUnassignedGuestOnly = payload.includeUnassignedGuestOnly === true;
     if (category === "family") {
       const records = (await getTicketRecordsForCategory("family")).sort(
         (a, b) => Number(a.regNum.slice(4)) - Number(b.regNum.slice(4)),
@@ -549,6 +551,12 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    if (includeUnassignedGuestOnly && (category !== "guest" || day !== 8)) {
+      return NextResponse.json(
+        { error: "The remaining guest batch is available only with the 31st guest design." },
+        { status: 400 },
+      );
+    }
 
     if (category === "parking") {
       const records = await getTicketRecordsForCategory("parking");
@@ -569,7 +577,7 @@ export async function POST(req: NextRequest) {
     }
 
     const allDayRecords = await getTicketRecordsForDay(day);
-    const records =
+    const records = includeUnassignedGuestOnly ? [] :
       category === "member"
         ? allDayRecords.filter(
             (record) =>
@@ -617,6 +625,25 @@ export async function POST(req: NextRequest) {
       generated.push({ file: filename, count: group.length });
     }
 
+    const additionalGuestRecords = category === "guest" && day === 8
+      ? await getUnassignedTicketRecords("guest")
+      : [];
+    if (additionalGuestRecords.length > 0) {
+      const template = templateFor(templates, "guest", day);
+      if (!template) throw new Error(`Missing guest PDF template for ${date}.`);
+      const firstId = additionalGuestRecords[0].regNum;
+      const lastId = additionalGuestRecords.at(-1)!.regNum;
+      const filename = `guest/${date}/guest-31st-additional-${firstId}-${lastId}.pdf`;
+      const pdf = await generateTicketPdfFromArtwork(
+        additionalGuestRecords,
+        template.file,
+        qrPanelForDay(day),
+        { qrSize: 156, qrRasterWidth: 128 },
+      );
+      zip.file(filename, pdf, { compression: "STORE" });
+      generated.push({ file: filename, count: additionalGuestRecords.length });
+    }
+
     const unassigned = (await getUnassignedTicketRecords()).filter((record) =>
       category === "member"
         ? record.category === "member_complimentary" ||
@@ -627,12 +654,15 @@ export async function POST(req: NextRequest) {
             ? record.category === "member_generic"
             : record.category === category,
     );
+    const printedAdditionalIds = new Set(additionalGuestRecords.map((record) => record.regNum));
+    const stillUnassigned = unassigned.filter((record) => !printedAdditionalIds.has(record.regNum));
     const report = {
       category,
       date,
       generated: generated.reduce((sum, item) => sum + item.count, 0),
       files: generated,
-      unassignedSourceIds: unassigned.map((record) => record.regNum),
+      additionalGuestIdsPrintedOn31st: additionalGuestRecords.map((record) => record.regNum),
+      unassignedSourceIds: stillUnassigned.map((record) => record.regNum),
     };
     zip.file(
       `${category}/${date}/generation-report.json`,
@@ -640,9 +670,11 @@ export async function POST(req: NextRequest) {
     );
     return zipDownload(
       zip,
-      `rajasthani-mela-${category}-${date}.zip`,
+      includeUnassignedGuestOnly
+        ? "rajasthani-mela-guest-31st-remaining-50.zip"
+        : `rajasthani-mela-${category}-${date}.zip`,
       report.generated,
-      unassigned.length,
+      stillUnassigned.length,
     );
   } catch (error) {
     console.error("Ticket ZIP error:", error);
