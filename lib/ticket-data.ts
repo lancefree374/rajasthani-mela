@@ -2,6 +2,7 @@ import { getBadgeRoster, worksheetRows } from "@/lib/badge-data";
 import { EVENT_DATES } from "@/lib/event-config";
 import { getTicketTemplates } from "@/lib/ticket-templates";
 import { findTicketRecord } from "@/lib/ticket-store";
+import { loadMemberAnyOneDayRecords } from "@/lib/member-any-one-day";
 
 export type TicketCategory =
   | "trustee"
@@ -12,6 +13,7 @@ export type TicketCategory =
   | "counter_sale"
   | "member_complimentary"
   | "member_generic"
+  | "member_any_one_day_entry"
   | "parking"
   | "vendor"
   | "family";
@@ -144,6 +146,8 @@ async function loadTicketIndex() {
     });
   }
 
+  for (const record of await loadMemberAnyOneDayRecords()) add(record);
+
   const templates = await getTicketTemplates();
   const assignSequentially = (category: TicketCategory, kind: "guest" | "counter_sale" | "member_generic") => {
     const rows = Array.from(records.values()).filter((record) => record.category === category);
@@ -257,9 +261,11 @@ export async function getTicketRecord(regNum: string): Promise<TicketRecord | un
   }
   const familyMatch = key.match(/^FAM-([1-9]\d{0,2})$/);
   const familyNumber = Number(familyMatch?.[1]);
-  return familyMatch && familyNumber <= 300
-    ? { regNum: `Fam-${familyNumber}`, name: `Family Pass ${familyNumber}`, category: "family", dateAssignment: "event_daily" }
-    : undefined;
+  if (familyMatch && familyNumber <= 300) return { regNum: `Fam-${familyNumber}`, name: `Family Pass ${familyNumber}`, category: "family", dateAssignment: "event_daily" };
+  if (/^ENTMEMA1D-(?:[1-9]\d{0,2}|1\d{3}|2000)$/.test(key)) {
+    return (await loadMemberAnyOneDayRecords()).find((ticket) => ticket.regNum === key);
+  }
+  return undefined;
 }
 
 export async function getTicketRecords() {
@@ -273,7 +279,7 @@ export async function getTicketRecordsForCategory(category: TicketCategory) {
 export async function getTicketTotals() {
   const totals: Record<TicketCategory, number> = {
     trustee: 0, executive: 0, reception: 0, guest: 0, choki_dhani: 0,
-    counter_sale: 0, member_complimentary: 0, member_generic: 0, parking: 0, vendor: 0, family: 0,
+    counter_sale: 0, member_complimentary: 0, member_generic: 0, member_any_one_day_entry: 0, parking: 0, vendor: 0, family: 0,
   };
   for (const record of Array.from((await getIndex()).values())) totals[record.category] += 1;
   return totals;

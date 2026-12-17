@@ -25,6 +25,7 @@ export async function GET() {
         choki_dhani: chokiPrintingReady ? "universal_template_ready_no_date_or_sitting_assigned" : "source_or_template_validation_failed",
         counter_sale: "100_source_ids_have_no_dated_template_slot",
         member: "date_ranges_not_encoded_in_rows_and_66_generic_ids_have_no_dated_template_slot",
+        member_any_one_day_entry: "ready_qr_only_2000_tickets_valid_any_day_24th_through_31st_december_2026",
         parking: "artwork_available_scan_rules_missing",
         vendor: "badge_zip_ready_one_gate_scan_per_event_day",
         family: "badge_zip_ready_one_gate_scan_per_event_day",

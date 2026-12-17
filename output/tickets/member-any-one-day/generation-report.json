@@ -1,0 +1,89 @@
+{
+  "category": "Member Any One Day Entry",
+  "validity": "Any one day between 24th and 31st December 2026",
+  "recordsRead": 2000,
+  "uniqueTicketIds": 2000,
+  "firstTicketId": "ENTMEMA1D-1",
+  "lastTicketId": "ENTMEMA1D-2000",
+  "pageCount": 2000,
+  "qrOnly": true,
+  "namesPrinted": false,
+  "qrPayloadSamples": [
+    {
+      "ticketId": "ENTMEMA1D-1",
+      "payload": "ENTMEMA1D-1"
+    },
+    {
+      "ticketId": "ENTMEMA1D-1000",
+      "payload": "ENTMEMA1D-1000"
+    },
+    {
+      "ticketId": "ENTMEMA1D-2000",
+      "payload": "ENTMEMA1D-2000"
+    }
+  ],
+  "dimensionsPt": {
+    "width": 768,
+    "height": 1151.9999440000001
+  },
+  "artworkSha256": "0ae950c572e23a419348172dac13cba2f572a24261bf0735fd8a060e528a1670",
+  "workbookSha256": "1bf13b1d2e8d12bcf61e150cde206b413039edf60c86d4d99d88825460322962",
+  "outputPdf": "output\\tickets\\member-any-one-day\\member-any-one-day-24th-31st-2000-tickets.pdf",
+  "samplePreviewPdf": "output\\tickets\\member-any-one-day\\member-any-one-day-samples.pdf",
+  "qrPlacement": {
+    "panel": {
+      "centerX": 389,
+      "centerYFromTop": 595,
+      "width": 334,
+      "height": 190
+    },
+    "qrSize": 156
+  },
+  "outputValidation": {
+    "pageCount": 2000,
+    "qrImagesOnEveryPage": true,
+    "qrBoundsInsideWhiteBoxOnEveryPage": true,
+    "pageLevelNamesPresent": false,
+    "scannedQrSamples": [
+      {
+        "page": 1,
+        "expected": "ENTMEMA1D-1",
+        "decoded": "ENTMEMA1D-1",
+        "qrBoundsPt": {
+          "x": 311.1,
+          "y": 479.09994400000016,
+          "width": 155.79999999999998,
+          "height": 155.79999999999998
+        }
+      },
+      {
+        "page": 1000,
+        "expected": "ENTMEMA1D-1000",
+        "decoded": "ENTMEMA1D-1000",
+        "qrBoundsPt": {
+          "x": 311.1,
+          "y": 479.09994400000016,
+          "width": 155.79999999999998,
+          "height": 155.79999999999998
+        }
+      },
+      {
+        "page": 2000,
+        "expected": "ENTMEMA1D-2000",
+        "decoded": "ENTMEMA1D-2000",
+        "qrBoundsPt": {
+          "x": 311.1,
+          "y": 479.09994400000016,
+          "width": 155.79999999999998,
+          "height": 155.79999999999998
+        }
+      }
+    ],
+    "samplePageNumbers": [
+      1,
+      1000,
+      2000
+    ],
+    "note": "Actual embedded QR image streams were decoded with ZXing. Page-level content has no text; original text remains part of the untouched background artwork."
+  }
+}

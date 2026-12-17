@@ -3,6 +3,7 @@ import { Readable } from "node:stream";
 import JSZip from "jszip";
 import QRCode from "qrcode";
 import { dateForDay, eventDay } from "@/lib/event-config";
+import { loadMemberAnyOneDayRecords, MEMBER_ANY_ONE_DAY_ARTWORK, MEMBER_ANY_ONE_DAY_QR_PANEL, MEMBER_ANY_ONE_DAY_QR_SIZE } from "@/lib/member-any-one-day";
 import {
   chokiPrintFormatForId,
   getTicketRecord,
@@ -40,6 +41,7 @@ type PrintableCategory =
   | "member"
   | "member_complimentary"
   | "member_generic"
+  | "member_any_one_day_entry"
   | "parking"
   | "choki_dhani"
   | "vendor"
@@ -226,6 +228,15 @@ export async function GET(req: NextRequest) {
         },
       });
     }
+    if (record.category === "member_any_one_day_entry") {
+      const pdf = await generateTicketPdfFromArtwork(
+        [record], MEMBER_ANY_ONE_DAY_ARTWORK, MEMBER_ANY_ONE_DAY_QR_PANEL,
+        { qrSize: MEMBER_ANY_ONE_DAY_QR_SIZE, qrRasterWidth: 128 },
+      );
+      return new NextResponse(Buffer.from(pdf), {
+        headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${record.regNum}.pdf"`, "Cache-Control": "no-store" },
+      });
+    }
     if (record.category === "parking") {
       const pdf = await generateParkingPdf([record]);
       return new NextResponse(Buffer.from(pdf), {
@@ -313,6 +324,30 @@ export async function POST(req: NextRequest) {
     const payload = await req.json();
     const category = payload.category as PrintableCategory;
     const includeUnassignedGuestOnly = payload.includeUnassignedGuestOnly === true;
+    if (category === "member_any_one_day_entry") {
+      const records = await loadMemberAnyOneDayRecords();
+      const pdf = await generateTicketPdfFromArtwork(
+        records, MEMBER_ANY_ONE_DAY_ARTWORK, MEMBER_ANY_ONE_DAY_QR_PANEL,
+        { qrSize: MEMBER_ANY_ONE_DAY_QR_SIZE, qrRasterWidth: 128 },
+      );
+      const zip = new JSZip();
+      const filename = "member-any-one-day-24th-31st-2000-tickets.pdf";
+      zip.file(filename, pdf, { compression: "STORE" });
+      zip.file("generation-report.json", JSON.stringify({
+        category,
+        validity: "24th-31st December 2026, any one day",
+        sourceWorkbook: "member any 1day entry ticket data.xlsx",
+        sourceArtwork: MEMBER_ANY_ONE_DAY_ARTWORK,
+        generated: records.length,
+        pageCount: records.length,
+        firstTicketId: records[0]?.regNum,
+        lastTicketId: records.at(-1)?.regNum,
+        uniqueTicketIds: new Set(records.map((record) => record.regNum)).size,
+        qrOnly: true,
+        namesPrinted: false,
+      }, null, 2));
+      return zipDownload(zip, "member-any-one-day-24th-31st.zip", records.length);
+    }
     if (category === "family") {
       const records = (await getTicketRecordsForCategory("family")).sort(
         (a, b) => Number(a.regNum.slice(4)) - Number(b.regNum.slice(4)),
