@@ -14,6 +14,14 @@ export interface TicketTemplate {
 
 const DAY_ORDINALS = ["24th", "25th", "26th", "27th", "28th", "29th", "30th", "31st"];
 
+// These replacement artworks supersede the older dated counter-sale templates.
+// The source workbook allocation remains at 4,000 tickets for each date.
+const COUNTER_SALE_REPLACEMENTS: Record<number, { artwork: string; sourcePattern: RegExp }> = {
+  3: { artwork: "26th counter  sale.pdf", sourcePattern: /^26th counter sale entry ticket, 4000 pc\.pdf$/i },
+  4: { artwork: "27th counter sale.pdf", sourcePattern: /^27th counter sale entry ticket, 4000 pc\.pdf$/i },
+  6: { artwork: "29th counter sale.pdf", sourcePattern: /^29th counter sale entry ticket, 4000pc\.pdf$/i },
+};
+
 // Measured from the blank white QR panels in the supplied 768 x 1152 point artwork.
 // Values are panel bounds in PDF raster coordinates from the top of each page.
 const QR_PANEL_BY_DAY: Array<[number, number, number, number]> = [
@@ -62,6 +70,15 @@ async function readTemplates(): Promise<TicketTemplate[]> {
     const dayIndex = DAY_ORDINALS.findIndex((ordinal) => file.toLowerCase().startsWith(ordinal));
     const kind = classify(file);
     if (dayIndex < 0 || !kind) continue;
+    const replacement = kind === "counter_sale" ? COUNTER_SALE_REPLACEMENTS[dayIndex + 1] : undefined;
+    if (replacement) {
+      if (replacement.sourcePattern.test(file)) {
+        const capacity = quantity(file, kind);
+        if (!Number.isInteger(capacity) || capacity < 1) throw new Error(`Could not read the print count from ${file}.`);
+        templates.push({ kind, date: EVENT_DATES[dayIndex], day: dayIndex + 1, file: replacement.artwork, capacity });
+      }
+      continue;
+    }
     if (kind === "member_named") {
       const namedCapacity = Number(file.match(/,\s*name\s*[-:]\s*(\d+)/i)?.[1]);
       const genericCapacity = Number(file.match(/no\s*name\s*[-:]\s*(\d+)/i)?.[1]);

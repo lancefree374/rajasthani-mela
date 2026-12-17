@@ -1,0 +1,145 @@
+{
+  "allocation": {
+    "category": "Guest Entry Tickets",
+    "totalGuestTickets": 20050,
+    "assignedToDatedDesigns": 20000,
+    "assignedTo31stGuestDesign": 50,
+    "duplicateTicketIds": 0,
+    "missingTicketIds": 0,
+    "assignedIds": [
+      "ENTGUEST20001",
+      "ENTGUEST20002",
+      "ENTGUEST20003",
+      "ENTGUEST20004",
+      "ENTGUEST20005",
+      "ENTGUEST20006",
+      "ENTGUEST20007",
+      "ENTGUEST20008",
+      "ENTGUEST20009",
+      "ENTGUEST20010",
+      "ENTGUEST20011",
+      "ENTGUEST20012",
+      "ENTGUEST20013",
+      "ENTGUEST20014",
+      "ENTGUEST20015",
+      "ENTGUEST20016",
+      "ENTGUEST20017",
+      "ENTGUEST20018",
+      "ENTGUEST20019",
+      "ENTGUEST20020",
+      "ENTGUEST20021",
+      "ENTGUEST20022",
+      "ENTGUEST20023",
+      "ENTGUEST20024",
+      "ENTGUEST20025",
+      "ENTGUEST20026",
+      "ENTGUEST20027",
+      "ENTGUEST20028",
+      "ENTGUEST20029",
+      "ENTGUEST20030",
+      "ENTGUEST20031",
+      "ENTGUEST20032",
+      "ENTGUEST20033",
+      "ENTGUEST20034",
+      "ENTGUEST20035",
+      "ENTGUEST20036",
+      "ENTGUEST20037",
+      "ENTGUEST20038",
+      "ENTGUEST20039",
+      "ENTGUEST20040",
+      "ENTGUEST20041",
+      "ENTGUEST20042",
+      "ENTGUEST20043",
+      "ENTGUEST20044",
+      "ENTGUEST20045",
+      "ENTGUEST20046",
+      "ENTGUEST20047",
+      "ENTGUEST20048",
+      "ENTGUEST20049",
+      "ENTGUEST20050"
+    ],
+    "allocationSource": "Project ticket master and sequential date allocation in lib/ticket-data.ts",
+    "validatedBeforePdfGeneration": true
+  },
+  "counterSaleReplacementOutputs": [
+    {
+      "date": "26th",
+      "ticketCount": 4000,
+      "firstTicketId": "CS05501",
+      "lastTicketId": "CS09500",
+      "pages": 4000,
+      "qrOnly": true,
+      "output": "output\\tickets\\counter-sale\\counter-sale-26th-4000-tickets.pdf",
+      "artwork": "26th counter  sale.pdf",
+      "artworkSha256": "6386d79dd5918ddbeb9f0610ccd86eb2b5132fade14a899b015992620aa6e5e9",
+      "dimensionsPt": {
+        "width": 768,
+        "height": 1151.9999440000001
+      }
+    },
+    {
+      "date": "27th",
+      "ticketCount": 4000,
+      "firstTicketId": "CS09501",
+      "lastTicketId": "CS13500",
+      "pages": 4000,
+      "qrOnly": true,
+      "output": "output\\tickets\\counter-sale\\counter-sale-27th-4000-tickets.pdf",
+      "artwork": "27th counter sale.pdf",
+      "artworkSha256": "2c1e3dc89aaaedbf2f8edcea350fde5543f9d7955c9e330ac1ff74672a9bbdf5",
+      "dimensionsPt": {
+        "width": 768,
+        "height": 1151.9999440000001
+      }
+    },
+    {
+      "date": "29th",
+      "ticketCount": 4000,
+      "firstTicketId": "CS17501",
+      "lastTicketId": "CS21500",
+      "pages": 4000,
+      "qrOnly": true,
+      "output": "output\\tickets\\counter-sale\\counter-sale-29th-4000-tickets.pdf",
+      "artwork": "29th counter sale.pdf",
+      "artworkSha256": "ee7e68cc7292c26fb54a258fe9d7e7ed6a63ea958f65ab7d812695eb9b3ddbdb",
+      "dimensionsPt": {
+        "width": 768,
+        "height": 1151.9999440000001
+      }
+    }
+  ],
+  "guestEntryAdditionalOutput": {
+    "ticketCount": 50,
+    "firstTicketId": "ENTGUEST20001",
+    "lastTicketId": "ENTGUEST20050",
+    "pages": 50,
+    "qrOnly": true,
+    "namesPrinted": false,
+    "output": "output\\tickets\\guest-entry\\guest-entry-31st-unassigned-ENTGUEST20001-ENTGUEST20050-50-tickets.pdf",
+    "artwork": "31st guest entry ticket,2500pc.pdf",
+    "artworkSha256": "31adec1373e664d63dc555d4b2b8067c689f40dd1ae3d32f08ece3c68d1eb8a6",
+    "dimensionsPt": {
+      "width": 768,
+      "height": 1151.9999440000001
+    },
+    "qrCodeSamples": [
+      {
+        "ticketId": "ENTGUEST20001",
+        "qrPngBytes": 1559,
+        "generatedFromExactId": true
+      },
+      {
+        "ticketId": "ENTGUEST20026",
+        "qrPngBytes": 1521,
+        "generatedFromExactId": true
+      },
+      {
+        "ticketId": "ENTGUEST20050",
+        "qrPngBytes": 1548,
+        "generatedFromExactId": true
+      }
+    ]
+  },
+  "sourcesUnchanged": true,
+  "validation": "Ticket assignments, unique IDs, page counts, page dimensions, artwork availability, and sample QR payload inputs verified."
+}

@@ -73,7 +73,7 @@ export async function generateTicketPdfFromArtwork(
   records: TicketRecord[],
   artworkFile: string,
   panel: QrPanel,
-  options: { qrSize?: number; includeName?: boolean; nameFontSize?: number } = {},
+  options: { qrSize?: number; includeName?: boolean; nameFontSize?: number; qrRasterWidth?: number } = {},
 ): Promise<Uint8Array> {
   if (!records.length) throw new Error("There are no QR IDs assigned to this ticket template.");
   const templateBytes = await fs.readFile(path.join(process.cwd(), "public", artworkFile));
@@ -98,7 +98,7 @@ export async function generateTicketPdfFromArtwork(
   for (let offset = 0; offset < records.length; offset += 50) {
     const batch = records.slice(offset, offset + 50);
     const qrImages = await Promise.all(batch.map(async (record) => output.embedPng(await QRCode.toBuffer(record.regNum, {
-      type: "png", errorCorrectionLevel: "H", margin: 1, width: 256,
+      type: "png", errorCorrectionLevel: "H", margin: 1, width: options.qrRasterWidth ?? 256,
       color: { dark: "#000000", light: "#ffffff" },
     }))));
     batch.forEach((record, index) => {
