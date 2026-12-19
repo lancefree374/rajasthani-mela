@@ -9,6 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "seed:tickets": "node --env-file=.env --experimental-strip-types --loader ./scripts/ts-path-loader.mjs ./scripts/seed-tickets.ts",
+    "backfill:tickets": "node --env-file=.env --experimental-strip-types --loader ./scripts/ts-path-loader.mjs ./scripts/backfill-missing-tickets.ts",
     "verify:tickets": "node --env-file=.env --experimental-strip-types --loader ./scripts/ts-path-loader.mjs ./scripts/verify-ticket-seed.ts",
     "migrate:checkins": "node --env-file=.env --experimental-strip-types --loader ./scripts/ts-path-loader.mjs ./scripts/rename-checkin-collection.ts"
   },
