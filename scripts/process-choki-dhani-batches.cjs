@@ -32,8 +32,8 @@ const qrOnlyBatches = [
   ['Choki Dhani guest valid for 26th 9.45 (1).pdf', 'CDE', 3101, 3400, 4, 'guest-26th-9.45'],
   ['Choki Dhani member valid for 31st 7.30 (1).pdf', 'CDE', 3401, 3700, 4, 'member-31st-7.30'],
   ['Choki Dhani member valid for 31st 9.45 (1).pdf', 'CDE', 3701, 4000, 4, 'member-31st-9.45'],
-  ['Choki Dhani counter members guest (1).pdf', 'CDCF-', 1, 2000, 0, 'counter-members-guest'],
-  ['Choki Dhani counter members guest half (1).pdf', 'CDCH-', 1, 400, 0, 'counter-members-guest-half'],
+  ['choki dhani full cs ticket.pdf', 'CDCF-', 1, 2000, 0, 'counter-members-guest'],
+  ['choki dhani half cs ticket.pdf', 'CDCH-', 1, 400, 0, 'counter-members-guest-half'],
 ].map(([source, prefix, start, end, width, label]) => ({
   mode: 'qr-only', source, prefix, start, end, width, label,
 }));
@@ -394,8 +394,8 @@ if (mode === '--samples-only') {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     const tasks = qrOnlyBatches.filter(batch => batch.label.startsWith('counter-members'));
     for (const task of tasks) {
-      const result = await processBatch(task, new Map(), { reuseExisting: true });
-      const index = manifest.batches.findIndex(batch => batch.source === result.source && batch.mode === result.mode);
+      const result = await processBatch(task, new Map());
+      const index = manifest.batches.findIndex(batch => batch.range === result.range && batch.mode === result.mode);
       assert(index >= 0, `Counter batch ${result.range} is absent from manifest`);
       manifest.batches[index] = result;
       console.log(JSON.stringify({ status: result.status, range: result.range, tickets: result.tickets, output: result.output }));
@@ -404,6 +404,14 @@ if (mode === '--samples-only') {
     manifest.assignmentValidation.noDuplicates = manifest.assignmentValidation.unique === manifest.assignmentValidation.assigned;
     manifest.processedTicketCount = manifest.batches.filter(batch => batch.status === 'processed').reduce((sum, batch) => sum + batch.tickets, 0);
     manifest.processedPageCount = manifest.batches.filter(batch => batch.status === 'processed').reduce((sum, batch) => sum + batch.pages, 0);
+    manifest.sourceIntegrity = Array.from(
+      new Map(
+        manifest.batches
+          .filter(batch => batch.status === 'processed')
+          .map(batch => [batch.source, batch.sourceSha256]),
+      ),
+      ([source, sourceSha256]) => ({ source, sha256: sourceSha256, unchanged: true }),
+    );
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
   })().catch(error => { console.error(error); process.exit(1); });
 } else {

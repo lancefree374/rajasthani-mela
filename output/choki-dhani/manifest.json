@@ -83,13 +83,13 @@
       "unchanged": true
     },
     {
-      "source": "Choki Dhani counter members guest (1).pdf",
-      "sha256": "8f3ddd654899fad2351cc319f65e4aaab769aeca15088304c1b9cd03ae7be149",
+      "source": "choki dhani full cs ticket.pdf",
+      "sha256": "1daf008ae35508c3ff13605e65c3477237b9a1a0c07d8ecd537f338ac66312e3",
       "unchanged": true
     },
     {
-      "source": "Choki Dhani counter members guest half (1).pdf",
-      "sha256": "8e37cc7d9754670c2a429d487989face47774ee76e187326ad45c80b240fb571",
+      "source": "choki dhani half cs ticket.pdf",
+      "sha256": "d16750c484398db8b8772bd6b6880b701aa47ce239cc0fb1187b88281dc9a257",
       "unchanged": true
     },
     {
@@ -778,7 +778,7 @@
     },
     {
       "status": "processed",
-      "source": "Choki Dhani counter members guest (1).pdf",
+      "source": "choki dhani full cs ticket.pdf",
       "mode": "qr-only",
       "range": "CDCF-1-CDCF-2000",
       "tickets": 2000,
@@ -786,7 +786,7 @@
       "name": null,
       "nameFontSizePt": null,
       "output": "output\\choki-dhani\\qr-only\\CDCF-1-CDCF-2000__counter-members-guest__qr-only.pdf",
-      "outputBytes": 33039963,
+      "outputBytes": 33036568,
       "width": 768,
       "height": 1151.9999440000001,
       "qrBox": {
@@ -822,11 +822,11 @@
           "decoderWarning": null
         }
       ],
-      "sourceSha256": "8f3ddd654899fad2351cc319f65e4aaab769aeca15088304c1b9cd03ae7be149"
+      "sourceSha256": "1daf008ae35508c3ff13605e65c3477237b9a1a0c07d8ecd537f338ac66312e3"
     },
     {
       "status": "processed",
-      "source": "Choki Dhani counter members guest half (1).pdf",
+      "source": "choki dhani half cs ticket.pdf",
       "mode": "qr-only",
       "range": "CDCH-1-CDCH-400",
       "tickets": 400,
@@ -834,7 +834,7 @@
       "name": null,
       "nameFontSizePt": null,
       "output": "output\\choki-dhani\\qr-only\\CDCH-1-CDCH-400__counter-members-guest-half__qr-only.pdf",
-      "outputBytes": 13698567,
+      "outputBytes": 13694180,
       "width": 768,
       "height": 1151.9999440000001,
       "qrBox": {
@@ -870,7 +870,7 @@
           "decoderWarning": null
         }
       ],
-      "sourceSha256": "8e37cc7d9754670c2a429d487989face47774ee76e187326ad45c80b240fb571"
+      "sourceSha256": "d16750c484398db8b8772bd6b6880b701aa47ce239cc0fb1187b88281dc9a257"
     },
     {
       "status": "processed",

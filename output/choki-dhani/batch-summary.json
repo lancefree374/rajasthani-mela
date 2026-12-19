@@ -426,7 +426,7 @@
         "mode":  "qr-only",
         "name":  null,
         "nameFontSizePt":  null,
-        "source":  "Choki Dhani counter members guest (1).pdf",
+        "source":  "choki dhani full cs ticket.pdf",
         "output":  "output\\choki-dhani\\qr-only\\CDCF-1-CDCF-2000__counter-members-guest__qr-only.pdf",
         "scanned":  [
                         {
@@ -456,7 +456,7 @@
         "mode":  "qr-only",
         "name":  null,
         "nameFontSizePt":  null,
-        "source":  "Choki Dhani counter members guest half (1).pdf",
+        "source":  "choki dhani half cs ticket.pdf",
         "output":  "output\\choki-dhani\\qr-only\\CDCH-1-CDCH-400__counter-members-guest-half__qr-only.pdf",
         "scanned":  [
                         {

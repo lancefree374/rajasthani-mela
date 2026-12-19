@@ -40,9 +40,9 @@ const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
 };
 
 function ticketCategoryDescription(key: TicketCategory, summary: TicketSummary) {
-    if (key === "choki_dhani") {
+  if (key === "choki_dhani") {
     const printStatus = summary.chokiPrintingReady
-      ? "Uses the supplied universal and half-ticket PDFs with no date or meal sitting assigned."
+      ? "Includes QR-only guest/member tickets, full and half counter-member guest tickets, and named-member name + QR PDFs."
       : "Universal PDF export is paused because the source IDs do not match the configured print ranges.";
     return `${summary.totals.choki_dhani.toLocaleString()} tickets: ${summary.chokiPrintFormatTotals.qr_only.toLocaleString()} QR-only and ${summary.chokiPrintFormatTotals.name_qr.toLocaleString()} name + QR. ${printStatus} Each ID allows one Gate scan and one Dinner scan during the event.`;
   }
@@ -507,7 +507,7 @@ export default function BadgeDashboard() {
                 <>
                   <Button size="sm" className="mt-3 w-full gap-2" disabled={ticketBusy} onClick={() => void downloadTicketZip(printableCategory(key, ticketSummary.chokiPrintingReady)!)}>
                     {ticketBusyCategory === key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                    {ticketBusyCategory === key ? "Preparing download..." : key === "member_any_one_day_entry" ? "Download Member Any One Day PDF" : key === "parking" ? "Download Parking PDF ZIP" : key === "vendor" ? "Download Vendor Badge + QR ZIP" : key === "family" ? "Download Family Badge + QR ZIP" : key === "choki_dhani" ? "Download Choki Dhani Name + QR ZIP" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
+                    {ticketBusyCategory === key ? "Preparing download..." : key === "member_any_one_day_entry" ? "Download Member Any One Day PDF" : key === "parking" ? "Download Parking PDF ZIP" : key === "vendor" ? "Download Vendor Badge + QR ZIP" : key === "family" ? "Download Family Badge + QR ZIP" : key === "choki_dhani" ? "Download all Choki Dhani ticket PDFs ZIP" : `Download ${new Date(`${ticketSummary.eventDates[ticketDay - 1]}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} PDF ZIP`}
                   </Button>
                   {key === "guest" && (
                     <Button variant="outline" size="sm" className="mt-2 w-full gap-2" disabled={ticketBusy} onClick={() => void downloadTicketZip("guest", ticketSummary.eventDates.length, true)}>
