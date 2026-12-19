@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { QrCode, Search, BarChart3, ScanLine, Keyboard, IdCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,13 +30,40 @@ interface StatsData {
 const DAYS = [1, 2, 3, 4, 5, 6, 7, 8];
 const EVENT_DATES = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"];
 
+function normalizeTicketId(scannedText: string) {
+  let regNum = scannedText.trim();
+  if (regNum.includes("?")) {
+    try {
+      const url = new URL(regNum);
+      const param = url.searchParams.get("regNum") || url.searchParams.get("reg") || url.searchParams.get("id");
+      if (param) regNum = param;
+    } catch {
+      // Not a URL; use the scanned text as-is.
+    }
+  }
+  return regNum.toUpperCase();
+}
+
 export default function Home() {
   const [selectedDay, setSelectedDay] = useState(1);
   const [scanLocation, setScanLocation] = useState<"gate" | "dinner">("gate");
+  const [scannerMode, setScannerMode] = useState("scan");
   const [scanResult, setScanResult] = useState<ScanResultData>({
     status: "idle",
   });
   const [isCheckingIn, setIsCheckingIn] = useState(false);
+  const [usbScanResult, setUsbScanResult] = useState<ScanResultData>({
+    status: "idle",
+  });
+  const [usbCheckingIn, setUsbCheckingIn] = useState(false);
+  const usbInputRef = useRef<HTMLInputElement>(null);
+  const usbQueueRef = useRef<string[]>([]);
+  const usbProcessingRef = useRef(false);
+  const usbPendingIdsRef = useRef(new Set<string>());
+  const lastUsbScanRef = useRef<{ regNum: string; time: number }>({
+    regNum: "",
+    time: 0,
+  });
   const [manualRegNum, setManualRegNum] = useState("");
   const [manualResult, setManualResult] = useState<ScanResultData>({
     status: "idle",
@@ -119,18 +146,7 @@ export default function Home() {
 
   const handleScan = useCallback(
     async (decodedText: string) => {
-      let regNum = decodedText.trim();
-      // If the QR contains a URL, try to extract regNum param
-      if (regNum.includes("?")) {
-        try {
-          const url = new URL(regNum);
-          const param = url.searchParams.get("regNum") || url.searchParams.get("reg") || url.searchParams.get("id");
-          if (param) regNum = param;
-        } catch {
-          // not a URL, use as-is
-        }
-      }
-      regNum = regNum.toUpperCase();
+      const regNum = normalizeTicketId(decodedText);
 
       setScanResult({ status: "loading" });
       setIsCheckingIn(true);
@@ -143,6 +159,63 @@ export default function Home() {
     },
     [processCheckIn, recordSuccessfulCheckIn],
   );
+
+  const processUsbQueue = useCallback(async () => {
+    if (usbProcessingRef.current) return;
+    usbProcessingRef.current = true;
+
+    try {
+      while (usbQueueRef.current.length > 0) {
+        const regNum = usbQueueRef.current.shift()!;
+        setUsbScanResult({ status: "loading" });
+        setUsbCheckingIn(true);
+
+        try {
+          const result = await processCheckIn(regNum);
+          setUsbScanResult(result);
+          recordSuccessfulCheckIn(result);
+        } finally {
+          usbPendingIdsRef.current.delete(regNum);
+        }
+      }
+    } finally {
+      usbProcessingRef.current = false;
+      setUsbCheckingIn(false);
+    }
+  }, [processCheckIn, recordSuccessfulCheckIn]);
+
+  const handleUsbSubmit = useCallback(
+    (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const input = usbInputRef.current;
+      const regNum = normalizeTicketId(input?.value ?? "");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      if (!regNum) return;
+
+      const now = Date.now();
+      if (
+        usbPendingIdsRef.current.has(regNum) ||
+        (regNum === lastUsbScanRef.current.regNum &&
+          now - lastUsbScanRef.current.time < 1800)
+      ) {
+        return;
+      }
+
+      lastUsbScanRef.current = { regNum, time: now };
+      usbPendingIdsRef.current.add(regNum);
+      usbQueueRef.current.push(regNum);
+      void processUsbQueue();
+    },
+    [processUsbQueue],
+  );
+
+  useEffect(() => {
+    if (scannerMode !== "usb") return;
+    usbInputRef.current?.focus();
+  }, [scannerMode]);
 
   const handleManualSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -223,11 +296,15 @@ export default function Home() {
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Left: Scanner / Manual Entry */}
           <div className="space-y-4">
-            <Tabs defaultValue="scan" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+            <Tabs value={scannerMode} onValueChange={setScannerMode} className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="scan" className="gap-2">
                   <ScanLine className="h-4 w-4" />
                   Camera Scan
+                </TabsTrigger>
+                <TabsTrigger value="usb" className="gap-2">
+                  <Keyboard className="h-4 w-4" />
+                  USB Scanner
                 </TabsTrigger>
                 <TabsTrigger value="manual" className="gap-2">
                   <Keyboard className="h-4 w-4" />
@@ -255,6 +332,43 @@ export default function Home() {
                     onConfirm={dismissScanResult}
                     onDismiss={dismissScanResult}
                     isCheckingIn={isCheckingIn}
+                  />
+                )}
+              </TabsContent>
+
+              <TabsContent value="usb" className="space-y-4">
+                <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+                  <div className="mb-4 text-center">
+                    <h2 className="text-base font-semibold">
+                      USB Scanner · {EVENT_DATES[selectedDay - 1]} · {scanLocation === "gate" ? "Gate" : "Dinner Area"}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Connect a USB QR scanner, then scan a ticket. The scanner types the ID and submits it on Enter.
+                    </p>
+                  </div>
+                  <form onSubmit={handleUsbSubmit} className="space-y-3">
+                    <Input
+                      ref={usbInputRef}
+                      type="text"
+                      aria-label="USB scanner ticket ID"
+                      placeholder="Waiting for USB scanner..."
+                      className="text-center uppercase"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                    />
+                    <p className="text-center text-xs text-muted-foreground">
+                      The field clears and refocuses automatically after each scan.
+                    </p>
+                  </form>
+                </div>
+
+                {usbScanResult.status !== "idle" && (
+                  <ScanResult
+                    result={usbScanResult}
+                    onConfirm={() => setUsbScanResult({ status: "idle" })}
+                    onDismiss={() => setUsbScanResult({ status: "idle" })}
+                    isCheckingIn={usbCheckingIn}
                   />
                 )}
               </TabsContent>
